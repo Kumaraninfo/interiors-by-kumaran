@@ -44,6 +44,7 @@
         .project-banner {
             position: relative;
             min-height: 185px;
+            height: 200px;
             padding: 25px 30px;
             border-radius: 18px;
             overflow: hidden;
@@ -882,8 +883,11 @@
     background: #ffc928;
     border: 2px solid #ffc928;
     color: #172331;
+    
 }
-
+@keyframes rotateIcon {
+    to { transform: rotate(360deg); }
+}
 .timeline-stage.current span {
     color: #172331;
     font-weight: 700;
@@ -997,3 +1001,5 @@
     color: #075c3b;
     border-color: #b9e2ce;
 }
+
+

@@ -1,0 +1,838 @@
+<style>
+  .ov-rooms-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.ov-rooms-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 15px;
+    width: max-content;
+}
+
+.ov-rooms-row .ov-room-box {
+    /* flex: 0 0 160px;
+    width: 160px; */
+    /* border: 1px solid #e5e7eb;
+    border-radius: 12px; */
+    background: #fff;
+}
+
+.ov-room-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 16px;
+    text-align: center;
+}
+
+.ov-room-item strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ov-circle-ring {
+    width: 65px;
+    height: 65px;
+}
+
+.ov-rooms-scroll::-webkit-scrollbar {
+    height: 5px;
+}
+
+.ov-rooms-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ov-rooms-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+/* IBK Client Dashboard - Photo Matched Layout */
+.ibk-overview {
+  --ibk-ink: #172331;
+  --ibk-muted: #64748b;
+  --ibk-gold: #c18a32;
+  --ibk-line: #e7eaf0;
+  --ibk-green: #16a34a;
+  --ibk-purple: #7650d5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--ibk-ink);
+  font-size: 13px;
+  min-width: 0;
+  background: linear-gradient(135deg, #f8f9fc 0%, #f3f5fa 100%);
+  padding: 10px;
+  border-radius: 20px;
+}
+.ibk-overview * { box-sizing: border-box; }
+
+/* Card Base */
+.ibk-overview .ov-card {
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 6px 24px rgba(20, 32, 48, 0.04);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section Headers */
+.ibk-overview .ov-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+.ibk-overview .ov-head-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.ibk-overview .ov-head-icon.purple { background: #f3e8ff; color: #7e22ce; }
+.ibk-overview .ov-head-icon.gold { background: #fef3c7; color: #d97706; }
+.ibk-overview .ov-section-head h6 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  color: #172331;
+}
+.ibk-overview .ov-view-all {
+  margin-left: auto;
+  color: #3b5998;
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ibk-overview .ov-view-all:hover { color: var(--ibk-gold); }
+
+/* TOP 3-COLUMN GRID */
+.ibk-overview .ov-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* 1. Payment Overview */
+.ibk-overview .ov-pay-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ibk-overview .ov-pay-box {
+  padding: 14px 8px;
+  border-radius: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ibk-overview .ov-pay-box strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.ibk-overview .ov-pay-box span {
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+}
+.ibk-overview .ov-pay-box.total { background: #f8f9fc; }
+.ibk-overview .ov-pay-box.total strong { color: #1e293b; }
+.ibk-overview .ov-pay-box.paid { background: #eefbf3; }
+.ibk-overview .ov-pay-box.paid strong { color: #16a34a; }
+.ibk-overview .ov-pay-box.balance { background: #fef2f2; }
+.ibk-overview .ov-pay-box.balance strong { color: #dc2626; }
+
+.ibk-overview .ov-next-payment {
+  margin-top: auto;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #475569;
+}
+.ibk-overview .ov-next-payment i {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fde68a;
+  color: #b45309;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.ibk-overview .ov-next-payment strong { color: #1e293b; }
+
+/* 2. Work Progress by Room (Circular Rings) */
+.ibk-overview .ov-room-circles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  text-align: center;
+  margin: auto 0;
+}
+.ibk-overview .ov-room-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ibk-overview .ov-circle-ring {
+  --pct: 0;
+  --ring-color: #22c55e;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color) calc(var(--pct) * 1%), #e2e8f0 0);
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
+.ibk-overview .ov-circle-inner {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e293b;
+}
+.ibk-overview .ov-room-item strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 5px;
+  display: block;
+}
+.ibk-overview .ov-room-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.ibk-overview .ov-room-badge.completed { background: #dcfce7; color: #15803d; }
+.ibk-overview .ov-room-badge.in_progress { background: #e0f2fe; color: #0369a1; }
+.ibk-overview .ov-room-badge.pending { background: #ffedd5; color: #c2410c; }
+
+/* 3. Upcoming Milestones (Scrollable Vertical Timeline) */
+.ibk-overview .ov-timeline-scroll {
+  max-height: 165px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.ibk-overview .ov-timeline-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.ibk-overview .ov-timeline-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+.ibk-overview .ov-timeline-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+.ibk-overview .ov-timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.ibk-overview .ov-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: relative;
+}
+.ibk-overview .ov-timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: #e2e8f0;
+  z-index: 0;
+}
+.ibk-overview .ov-tl-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.ibk-overview .ov-tl-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ibk-overview .ov-tl-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cbd5e1;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.ibk-overview .ov-tl-item.done .ov-tl-dot {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+.ibk-overview .ov-tl-item.active .ov-tl-dot {
+  background: #f59e0b;
+  border-color: #fef3c7;
+  box-shadow: 0 0 0 2px #f59e0b;
+}
+.ibk-overview .ov-tl-info strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 750;
+  color: #1e293b;
+}
+.ibk-overview .ov-tl-info small {
+  display: block;
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.ibk-overview .ov-tl-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.ibk-overview .ov-tl-pill.pending { background: #fef3c7; color: #b45309; }
+.ibk-overview .ov-tl-pill.upcoming { background: #e0f2fe; color: #0369a1; }
+.ibk-overview .ov-tl-pill.tentative { background: #f1f5f9; color: #475569; }
+.ibk-overview .ov-tl-pill.completed { background: #dcfce7; color: #15803d; }
+
+/* BOTTOM 2-COLUMN GRID */
+.ibk-overview .ov-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+}
+
+/* Recent Project Updates (Photo Gallery) */
+.ibk-overview .ov-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ibk-overview .ov-photo-item {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+.ibk-overview .ov-photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.ibk-overview .ov-photo-item:hover img { transform: scale(1.05); }
+
+.ibk-overview .ov-latest-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  padding-top: 4px;
+}
+.ibk-overview .ov-caption-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+}
+.ibk-overview .ov-green-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex-shrink: 0;
+}
+.ibk-overview .ov-latest-caption time {
+  color: #64748b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Quick Links (5 Colored Tiles) */
+.ibk-overview .ov-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: auto 0;
+}
+.ibk-overview .ov-quick-tile {
+  text-decoration: none;
+  border-radius: 14px;
+  padding: 16px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ibk-overview .ov-quick-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+.ibk-overview .ov-quick-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.ibk-overview .ov-quick-tile span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+/* Tile Colors */
+.ov-qt-red { background: #fff5f5; }
+.ov-qt-red .ov-quick-icon { background: #fee2e2; color: #dc2626; }
+
+.ov-qt-blue { background: #f4f8ff; }
+.ov-qt-blue .ov-quick-icon { background: #dbeafe; color: #2563eb; }
+
+.ov-qt-green { background: #f2fbf5; }
+.ov-qt-green .ov-quick-icon { background: #dcfce7; color: #16a34a; }
+
+.ov-qt-purple { background: #f8f5ff; }
+.ov-qt-purple .ov-quick-icon { background: #ede9fe; color: #7c3aed; }
+
+.ov-qt-amber { background: #fffaf0; }
+.ov-qt-amber .ov-quick-icon { background: #fef3c7; color: #d97706; }
+
+/* Responsive Adjustments */
+@media (max-width: 1150px) {
+  .ibk-overview .ov-main-grid { grid-template-columns: 1fr 1fr; }
+  .ibk-overview .ov-main-grid > .ov-card:last-child { grid-column: 1 / -1; }
+  .ibk-overview .ov-bottom-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .ibk-overview .ov-main-grid { grid-template-columns: 1fr; }
+  .ibk-overview .ov-main-grid > .ov-card:last-child { grid-column: auto; }
+  .ibk-overview .ov-room-circles { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .ibk-overview .ov-photo-grid { grid-template-columns: repeat(2, 1fr); }
+  .ibk-overview .ov-quick-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+
+<div class="ibk-overview">
+  <!-- TOP 3-COLUMN ROW -->
+  <div class="ov-main-grid">
+    
+    <!-- 1. Payment Overview -->
+    <section class="ov-card">
+      <div class="ov-section-head">
+        <div class="ov-head-icon purple"><i class="bi bi-wallet2"></i></div>
+        <h6>Payment Overview</h6>
+        <a class="ov-view-all" href="#payment" id="viewPaymentDetails">
+          View Details <i class="bi bi-arrow-right"></i>
+      </a>
+      </div>
+
+      <div class="ov-pay-boxes">
+        <div class="ov-pay-box total">
+          <strong>₹ {{ project.project_value|default:"1,25,000"|floatformat:0 }}</strong>
+          <span>Total Project Value</span>
+        </div>
+        <div class="ov-pay-box paid">
+          <strong>₹ {{ total_paid|default:"37,500"|floatformat:0 }}</strong>
+          <span>Amount Paid</span>
+        </div>
+        <div class="ov-pay-box balance">
+          <strong>₹ {{ pending_amount|default:"87,500"|floatformat:0 }}</strong>
+          <span>Balance Amount</span>
+        </div>
+      </div>
+
+      <div class="ov-next-payment">
+        <i class="bi bi-calendar-event"></i>
+        <div>
+          {% if next_payment %}
+            Next Payment : <strong>₹ {{ next_payment.amount|floatformat:0 }} on {{ next_payment.due_date|date:"d M Y" }}</strong>
+          {% else %}
+            Next Payment : <strong>₹ 25,000 on 10 Dec 2026</strong>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Work Progress by Room -->
+    <section class="ov-card">
+      <div class="ov-section-head">
+        <div class="ov-head-icon gold"><i class="bi bi-house-door-fill"></i></div>
+        <h6>Work Progress by Room</h6>
+        <a class="ov-view-all" href="#execution" id="viewExecutionDetails">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="ov-rooms-scroll  d-flex flex-column align-items-center">
+
+    <div class="ov-rooms-row  ">
+
+        {% for room in project_rooms_data|slice:":3" %}
+            <div class="ov-room-box">
+
+                <div class="ov-room-item ">
+
+                    <!-- Progress -->
+                    <div class="ov-circle-ring"
+                         style="--pct: 0; --ring-color: #f59e0b;">
+                        <div class="ov-circle-inner">0%</div>
+                    </div>
+
+                    <!-- Room Name -->
+                    <strong>
+                        {{ room.room_name|default:room.room_type|default:"Room" }}
+                    </strong>
+
+                    <!-- Status -->
+                    <span class="ov-room-badge pending">
+                        Pending
+                    </span>
+
+                </div>
+
+                <!-- Hidden Work Status for JS -->
+                {% for work in room.works %}
+                    <span class="ov-work-status d-none"
+                          data-status="{{ work.status }}">
+                    </span>
+                {% endfor %}
+
+            </div>
+        {% empty %}
+            <div class="ov-empty">
+                No rooms added yet.
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+    </section>
+
+    <!-- 3. Upcoming Milestones (No View All + Scrollable) -->
+    <section class="ov-card">
+      <div class="ov-section-head">
+        <div class="ov-head-icon gold"><i class="bi bi-flag-fill"></i></div>
+        <h6>Upcoming Milestones</h6>
+      </div>
+
+      <div class="ov-timeline-scroll">
+        <div class="ov-timeline" id="overviewMilestones">
+          {% if stage_milestones %}
+            {% for milestone in stage_milestones %}
+              <div class="ov-tl-item {% if milestone.is_completed %}done{% elif milestone.is_current %}active{% endif %}">
+                <div class="ov-tl-left">
+                  <div class="ov-tl-dot"></div>
+                  <div class="ov-tl-info">
+                    <strong>{{ milestone.label }}</strong>
+                    <small>{% if milestone.is_completed %}Completed :{% else %}Expected :{% endif %} {% if milestone.changed_at %}{{ milestone.changed_at|date:"d M Y" }}{% else %}TBD{% endif %}</small>
+                  </div>
+                </div>
+                {% if milestone.is_completed %}
+                  <span class="ov-tl-pill completed">Completed</span>
+                {% elif milestone.is_current %}
+                  <span class="ov-tl-pill pending">Pending</span>
+                {% else %}
+                  <span class="ov-tl-pill upcoming">Upcoming</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <!-- All Stages Listed for Scrolling -->
+            <div class="ov-tl-item done">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Enquiry</strong>
+                  <small>Completed : {{ project.created_at|date:"d M Y"|default:"10 Nov 2026" }}</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill completed">Completed</span>
+            </div>
+            <div class="ov-tl-item done">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Quotation</strong>
+                  <small>Completed : 14 Nov 2026</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill completed">Completed</span>
+            </div>
+            <div class="ov-tl-item done">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Site Visit</strong>
+                  <small>Completed : 18 Nov 2026</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill completed">Completed</span>
+            </div>
+            <div class="ov-tl-item done">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Payment</strong>
+                  <small>Completed : 22 Nov 2026</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill completed">Completed</span>
+            </div>
+            <div class="ov-tl-item done">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>3D Design</strong>
+                  <small>Completed : 28 Nov 2026</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill completed">Completed</span>
+            </div>
+            <div class="ov-tl-item active">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Material Selection</strong>
+                  <small>Expected : 02 Dec 2026</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill pending">Pending</span>
+            </div>
+            <div class="ov-tl-item">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Execution Start</strong>
+                  <small>Expected : {{ project.project_start_date|date:"d M Y"|default:"12 Dec 2026" }}</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill upcoming">Upcoming</span>
+            </div>
+            <div class="ov-tl-item">
+              <div class="ov-tl-left">
+                <div class="ov-tl-dot"></div>
+                <div class="ov-tl-info">
+                  <strong>Project Handover</strong>
+                  <small>Expected : {{ project.target_handover_date|date:"d M Y"|default:"25 Dec 2026" }}</small>
+                </div>
+              </div>
+              <span class="ov-tl-pill tentative">Tentative</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM 2-COLUMN ROW -->
+  <div class="ov-bottom-grid">
+    
+    <!-- Recent Project Updates (Photo Gallery) -->
+    <section class="ov-card">
+      <div class="ov-section-head">
+        <div class="ov-head-icon gold"><i class="bi bi-image-fill"></i></div>
+        <h6>Recent Project Updates</h6>
+        <a class="ov-view-all" id="viewsiteDetails" href="#execution">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+
+      <div class="ov-photo-grid">
+        {% for update in recent_updates|slice:":4" %}
+          <div class="ov-photo-item">
+            <img src="{{ update.image.url }}" alt="Site Update">
+          </div>
+        {% empty %}
+          <div class="ov-photo-item"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=80" alt="Living Room"></div>
+          <div class="ov-photo-item"><img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80" alt="Kitchen"></div>
+          <div class="ov-photo-item"><img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=400&q=80" alt="Bedroom"></div>
+          <div class="ov-photo-item"><img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=400&q=80" alt="Bathroom"></div>
+        {% endfor %}
+      </div>
+
+      <div class="ov-latest-caption">
+        <div class="ov-caption-left">
+          <span class="ov-green-dot"></span>
+          <span>Latest Update : <strong>{{ latest_update.title|default:"Ceiling work completed in Living Room" }}</strong></span>
+        </div>
+        <time>{{ latest_update.created_at|timesince|default:"2 hours" }} ago</time>
+      </div>
+    </section>
+
+    <!-- Quick Links -->
+    <section class="ov-card">
+      <div class="ov-section-head">
+        <div class="ov-head-icon gold"><i class="bi bi-folder-fill"></i></div>
+        <h6>Quick Links</h6>
+      </div>
+
+      <div class="ov-quick-grid">
+        <a href="#quotation" class="ov-quick-tile ov-qt-red">
+          <div class="ov-quick-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+          <span>Quotation<br>Download</span>
+        </a>
+        <a href="#3d-files" class="ov-quick-tile ov-qt-blue">
+          <div class="ov-quick-icon"><i class="bi bi-images"></i></div>
+          <span>3D Design<br>Files</span>
+        </a>
+        <a href="#receipts" class="ov-quick-tile ov-qt-green">
+          <div class="ov-quick-icon"><i class="bi bi-receipt"></i></div>
+          <span>Payment<br>Receipts</span>
+        </a>
+        <a href="#agreement" class="ov-quick-tile ov-qt-purple">
+          <div class="ov-quick-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <span>Agreement</span>
+        </a>
+        <a href="#contact" class="ov-quick-tile ov-qt-amber">
+          <div class="ov-quick-icon"><i class="bi bi-headset"></i></div>
+          <span>Contact<br>Project Manager</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+
+<script>
+  document.getElementById("viewPaymentDetails").addEventListener("click", function(e) {
+    e.preventDefault();
+    bootstrap.Tab.getOrCreateInstance(
+        document.getElementById("payment-tab")
+    ).show();
+});
+
+document.getElementById("viewExecutionDetails").addEventListener("click", function(e) {
+    e.preventDefault();
+    bootstrap.Tab.getOrCreateInstance(
+        document.getElementById("execution-tab")
+    ).show();
+});
+
+document.getElementById("viewsiteDetails").addEventListener("click", function(e) {
+    e.preventDefault();
+    bootstrap.Tab.getOrCreateInstance(
+        document.getElementById("execution-tab")
+    ).show();
+});
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".ov-room-box").forEach(function (room) {
+
+        const works = room.querySelectorAll(".ov-work-status");
+
+        let totalProgress = 0;
+        let totalWorks = works.length;
+
+        works.forEach(function (work) {
+
+            const status = work.dataset.status
+                .trim()
+                .toLowerCase();
+
+            if (status === "completed") {
+                totalProgress += 100;
+            }
+            else if (status === "in_progress") {
+                totalProgress += 50;
+            }
+            else if (status === "pending") {
+                totalProgress += 0;
+            }
+
+        });
+
+        // Calculate percentage
+        const progress = totalWorks > 0
+            ? Math.round(totalProgress / totalWorks)
+            : 0;
+
+        const ring = room.querySelector(".ov-circle-ring");
+        const inner = room.querySelector(".ov-circle-inner");
+        const badge = room.querySelector(".ov-room-badge");
+
+        let color = "#f59e0b";
+        let statusText = "Pending";
+        let statusClass = "pending";
+
+        if (progress === 100 && totalWorks > 0) {
+            color = "#22c55e";
+            statusText = "Completed";
+            statusClass = "completed";
+        }
+        else if (progress > 0) {
+            color = "#3b82f6";
+            statusText = "In Progress";
+            statusClass = "in_progress";
+        }
+
+        // Update progress circle
+        if (ring && inner) {
+            ring.style.setProperty("--pct", progress);
+            ring.style.setProperty("--ring-color", color);
+            inner.textContent = progress + "%";
+        }
+
+        // Update room status
+        if (badge) {
+            badge.textContent = statusText;
+            badge.className = "ov-room-badge " + statusClass;
+        }
+
+    });
+
+});
+
+
+</script>

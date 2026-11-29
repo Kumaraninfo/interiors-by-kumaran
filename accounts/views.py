@@ -1739,14 +1739,7 @@ def edit_project(request, project_id):
 @login_required
 def project_update(request, project_id):
 
-    import json
-
-    from decimal import Decimal, InvalidOperation
-    from django.db import transaction
-    from django.contrib import messages
-    from django.shortcuts import get_object_or_404, redirect, render
-    from django.utils.dateparse import parse_date
-
+    
     # -----------------------------------------
     # GET PROJECT
     # -----------------------------------------
@@ -2274,6 +2267,25 @@ def project_update(request, project_id):
                 request,
                 f"Unable to update project: {error}"
             )
+    # =========================================
+    # ROOM-WISE EXECUTION STATISTICS
+    # =========================================
+
+    project_rooms_data = []
+
+    total_rooms = 0
+    total_works = 0
+
+    completed_works = 0
+    in_progress_works = 0
+    pending_works = 0
+
+    execution_progress = 0
+
+    execution_updates = []
+    # =========================================
+    # 09. PROJECT ROOMS + ROOM WORKS
+    # =========================================
 
     # =========================================
     # 09. PROJECT ROOMS + ROOM WORKS
@@ -2288,13 +2300,52 @@ def project_update(request, project_id):
 
     project_rooms_data = []
 
+    total_rooms = 0
+    total_works = 0
+
+    completed_works = 0
+    in_progress_works = 0
+    pending_works = 0
+
+    execution_progress = 0
+
+    execution_updates = []
+
     for room in rooms:
 
         room_works_data = []
 
         for work in room.works.all():
 
-            room_works_data.append({
+            # -------------------------------------
+            # WORK STATUS
+            # -------------------------------------
+
+            work_status = (
+                work.status or ""
+            ).strip().lower()
+
+            # -------------------------------------
+            # WORK DETAILS
+            # -------------------------------------
+
+            area = (
+                Decimal(str(work.area_sqft))
+                if work.area_sqft is not None
+                else Decimal("0")
+            )
+
+            rate = (
+                Decimal(str(work.rate_per_sqft))
+                if work.rate_per_sqft is not None
+                else Decimal("0")
+            )
+
+            total_amount = (
+                area * rate
+            ).quantize(Decimal("1"))
+
+            work_data = {
 
                 "work_id": work.work_id,
 
@@ -2306,36 +2357,29 @@ def project_update(request, project_id):
                     .title()
                 ),
 
-                "work_description": work.work_description,
+                "work_description": (
+                    work.work_description or ""
+                ),
 
                 "height": (
                     str(work.height)
-                    if work.height is not None else "0"
+                    if work.height is not None
+                    else "0"
                 ),
 
                 "width": (
                     str(work.width)
-                    if work.width is not None else "0"
+                    if work.width is not None
+                    else "0"
                 ),
 
-                "area_sqft": (
-                    str(work.area_sqft)
-                    if work.area_sqft is not None else "0"
-                ),
+                "area_sqft": str(area),
 
-                "rate_per_sqft": (
-                    str(work.rate_per_sqft)
-                    if work.rate_per_sqft is not None else "0"
-                ),
+                "rate_per_sqft": str(rate),
 
-                "total_amount": str(
-                    (
-                        Decimal(str(work.area_sqft or 0))
-                        * Decimal(str(work.rate_per_sqft or 0))
-                    ).quantize(Decimal("1"))
-                ),
+                "total_amount": str(total_amount),
 
-                "status": work.status,
+                "status": work_status,
 
                 "start_date": (
                     work.start_date.isoformat()
@@ -2347,9 +2391,88 @@ def project_update(request, project_id):
                     if work.completed_date else None
                 ),
 
-                "remarks": work.remarks,
+                "remarks": work.remarks or "",
 
-            })
+            }
+
+            room_works_data.append(work_data)
+
+            # -------------------------------------
+            # WORK STATUS COUNTS
+            # -------------------------------------
+
+            if work_status == "completed":
+
+                completed_works += 1
+
+            elif work_status == "in_progress":
+
+                in_progress_works += 1
+
+            else:
+
+                pending_works += 1
+
+            # -------------------------------------
+            # RECENT EXECUTION UPDATES
+            # -------------------------------------
+
+            if work.remarks:
+
+                update_date = (
+                    work.completed_date
+                    or work.start_date
+                )
+
+                execution_updates.append({
+
+                    "room_name": room.room_name,
+
+                    "work_name": work.work_name,
+
+                    "work_name_display": (
+                        (work.work_name or "")
+                        .replace("_", " ")
+                        .title()
+                    ),
+
+                    "status": work_status,
+
+                    "remarks": work.remarks,
+
+                    "start_date": work.start_date,
+
+                    "completed_date": work.completed_date,
+
+                    "update_date": update_date,
+
+                })
+
+        # =====================================
+        # ROOM PROGRESS
+        # =====================================
+
+        room_total_works = len(room_works_data)
+
+        room_completed_works = sum(
+            1
+            for work in room_works_data
+            if work["status"] == "completed"
+        )
+
+        room_progress = (
+            round(
+                room_completed_works
+                / room_total_works
+                * 100
+            )
+            if room_total_works
+            else 0
+        )
+
+        # =====================================
+        # ROOM DATA
+        # =====================================
 
         project_rooms_data.append({
 
@@ -2361,24 +2484,61 @@ def project_update(request, project_id):
 
             "area_sqft": (
                 str(room.area_sqft)
-                if room.area_sqft is not None else "0"
+                if room.area_sqft is not None
+                else "0"
             ),
 
             "floor": room.floor,
 
-            "description": room.description,
+            "description": room.description or "",
 
-            "works_count": len(room_works_data),
+            "works_count": room_total_works,
 
-            "completed_works": sum(
-                1
-                for work in room_works_data
-                if work["status"] == "completed"
-            ),
+            "completed_works": room_completed_works,
+
+            "progress_percentage": room_progress,
 
             "works": room_works_data,
 
         })
+
+
+    # =========================================
+    # 10. TOTAL EXECUTION STATISTICS
+    # =========================================
+
+    total_rooms = len(project_rooms_data)
+
+    total_works = sum(
+        room["works_count"]
+        for room in project_rooms_data
+    )
+
+    execution_progress = (
+        round(
+            completed_works
+            / total_works
+            * 100
+        )
+        if total_works
+        else 0
+    )
+
+
+    # =========================================
+    # 11. RECENT EXECUTION UPDATES
+    # =========================================
+
+    execution_updates.sort(
+        key=lambda item: (
+            item["update_date"].isoformat()
+            if item["update_date"]
+            else ""
+        ),
+        reverse=True
+    )
+
+    execution_updates = execution_updates[:4]
 
     # =========================================
     # 10. QUOTATION ROWS FROM ROOM WORKS
@@ -2650,15 +2810,29 @@ def project_update(request, project_id):
 
         "status_choices": Project.PROJECT_STATUS,
 
-        # Rooms and Works
+       # =========================================
+        # ROOMS AND WORKS
+        # =========================================
+
         "project_rooms_data": project_rooms_data,
 
-        "total_rooms": len(project_rooms_data),
+        "total_rooms": total_rooms,
 
-        "total_works": sum(
-            len(room["works"])
-            for room in project_rooms_data
-        ),
+        "total_works": total_works,
+
+        # =========================================
+        # EXECUTION STATISTICS
+        # =========================================
+
+        "execution_progress": execution_progress,
+
+        "completed_works": completed_works,
+
+        "in_progress_works": in_progress_works,
+
+        "pending_works": pending_works,
+
+        "execution_updates": execution_updates,
 
         # Quotation
         "quotation_data": quotation_data,
@@ -2743,51 +2917,6 @@ def sitepm_dashboard(request):
     return render(request, "sitepm/dashboard.html")
 
 
-@login_required
-def client_dashboard(request):
-
-    profile = getattr(request.user, "userprofile", None)
-
-    if not profile or not profile.is_clientuser:
-        return redirect("login")
-
-    projects = (
-        Project.objects
-        .filter(client__user=request.user)
-        .select_related("client")
-        .order_by("-created_at")
-    )
-
-    # Latest Project
-    project = projects.first()
-
-    # Project Progress
-    progress_map = {
-        "enquiry": 1,
-        "quotation": 8,
-        "site_visit": 25,
-        "payment": 50,
-        "3d_design": 63,
-        "material_selection": 75,
-        "execution": 90,
-        "handover": 100,
-    }
-
-    progress = 0
-
-    if project:
-        current_status = project.current_status
-        progress = progress_map.get(current_status, 0)
-
-    context = {
-        "projects": projects,
-        "project": project,
-        "status_choices": Project.PROJECT_STATUS,
-        "progress": progress,
-        "client": request.user.client_account,
-    }
-
-    return render(request, "client/client_dashboard.html", context)
 @transaction.atomic
 def client_booking(request):
 
@@ -2905,3 +3034,554 @@ def client_booking(request):
         return redirect("client_booking")
 
     return render(request, "booking/client_booking.html")
+
+
+
+@login_required
+def client_dashboard(request):
+
+    # =========================================
+    # 1. CLIENT PROFILE VALIDATION
+    # =========================================
+
+    profile = getattr(request.user, "userprofile", None)
+
+    if not profile or not profile.is_clientuser:
+        return redirect("login")
+
+    # =========================================
+    # 2. GET CLIENT PROJECTS
+    # =========================================
+
+    projects = (
+        Project.objects
+        .filter(client__user=request.user)
+        .select_related("client")
+        .order_by("-created_at")
+    )
+
+    project = projects.first()
+
+    # =========================================
+    # 3. INITIAL VALUES
+    # =========================================
+
+    progress = 0
+
+    project_rooms_data = []
+
+    total_rooms = 0
+    total_works = 0
+
+    completed_works = 0
+    in_progress_works = 0
+    pending_works = 0
+
+    execution_progress = 0
+
+    stage_milestones = []
+    execution_updates = []
+
+    # =========================================
+    # 4. PROJECT PROGRESS
+    # =========================================
+
+    progress_map = {
+        "enquiry": 1,
+        "quotation": 8,
+        "site_visit": 25,
+        "payment": 50,
+        "3d_design": 63,
+        "material_selection": 75,
+        "execution": 90,
+        "handover": 100,
+    }
+
+    if project:
+
+        progress = progress_map.get(
+            project.current_status,
+            0
+        )
+
+        # =====================================
+        # 5. ROOM-WISE EXECUTION DATA
+        # =====================================
+
+        rooms = (
+            ProjectRoom.objects
+            .filter(project=project)
+            .prefetch_related("works")
+            .order_by("room_id")
+        )
+
+        for room in rooms:
+
+            room_works_data = []
+
+            for work in room.works.all():
+
+                work_status = (
+                    work.status or ""
+                ).strip().lower()
+
+                area = (
+                    Decimal(str(work.area_sqft))
+                    if work.area_sqft is not None
+                    else Decimal("0")
+                )
+
+                rate = (
+                    Decimal(str(work.rate_per_sqft))
+                    if work.rate_per_sqft is not None
+                    else Decimal("0")
+                )
+
+                total_amount = (
+                    area * rate
+                ).quantize(Decimal("1"))
+
+                work_data = {
+
+                    "work_id": work.work_id,
+
+                    "work_name": work.work_name,
+
+                    "work_name_display": (
+                        (work.work_name or "")
+                        .replace("_", " ")
+                        .title()
+                    ),
+
+                    "work_description": (
+                        work.work_description or ""
+                    ),
+
+                    "height": (
+                        str(work.height)
+                        if work.height is not None
+                        else "0"
+                    ),
+
+                    "width": (
+                        str(work.width)
+                        if work.width is not None
+                        else "0"
+                    ),
+
+                    "area_sqft": str(area),
+
+                    "rate_per_sqft": str(rate),
+
+                    "total_amount": str(total_amount),
+
+                    "status": work_status,
+
+                    "start_date": work.start_date,
+
+                    "completed_date": work.completed_date,
+
+                    "remarks": work.remarks or "",
+
+                }
+
+                room_works_data.append(work_data)
+
+                # =================================
+                # WORK STATUS COUNTS
+                # =================================
+
+                if work_status == "completed":
+
+                    completed_works += 1
+
+                elif work_status == "in_progress":
+
+                    in_progress_works += 1
+
+                else:
+
+                    pending_works += 1
+
+            # =====================================
+            # ROOM PROGRESS
+            # =====================================
+
+            room_total_works = len(room_works_data)
+
+            room_completed_works = sum(
+                1
+                for work in room_works_data
+                if work["status"] == "completed"
+            )
+
+            room_progress = (
+                round(
+                    room_completed_works
+                    / room_total_works
+                    * 100
+                )
+                if room_total_works
+                else 0
+            )
+
+            project_rooms_data.append({
+
+                "room_id": room.room_id,
+
+                "room_name": room.room_name,
+
+                "room_type": room.room_type,
+
+                "area_sqft": (
+                    str(room.area_sqft)
+                    if room.area_sqft is not None
+                    else "0"
+                ),
+
+                "floor": room.floor,
+
+                "description": room.description or "",
+
+                "works_count": room_total_works,
+
+                "completed_works": room_completed_works,
+
+                "progress_percentage": room_progress,
+
+                "works": room_works_data,
+
+            })
+
+        # =====================================
+        # TOTAL EXECUTION STATISTICS
+        # =====================================
+
+        total_rooms = len(project_rooms_data)
+
+        total_works = sum(
+            room["works_count"]
+            for room in project_rooms_data
+        )
+
+        execution_progress = (
+            round(
+                completed_works
+                / total_works
+                * 100
+            )
+            if total_works
+            else 0
+        )
+
+    # =========================================
+    # 6. PROJECT STAGE HISTORY
+    # =========================================
+
+    if project:
+
+        stage_history = list(
+            project.stage_history.order_by("changed_at")
+        )
+
+        stage_date_map = {}
+
+        for history in stage_history:
+
+            stage_date_map[history.stage] = history.changed_at
+
+        for stage_value, stage_label in Project.PROJECT_STATUS:
+
+            if stage_value == "enquiry":
+
+                changed_at = project.created_at
+
+            else:
+
+                changed_at = stage_date_map.get(stage_value)
+
+            stage_milestones.append({
+
+                "stage": stage_value,
+
+                "label": stage_label,
+
+                "changed_at": changed_at,
+
+                "is_current": (
+                    stage_value == project.current_status
+                ),
+
+                "is_completed": (
+                    changed_at is not None
+                    and stage_value != project.current_status
+                ),
+
+            })
+
+    # =========================================
+    # 7. PAYMENT DETAILS
+    # =========================================
+
+    payment_schedule = []
+
+    project_value = Decimal("0")
+    project_profit = Decimal("0")
+
+    total_paid = Decimal("0")
+    total_payment_amount = Decimal("0")
+
+    pending_amount = Decimal("0")
+    payment_received_percentage = Decimal("0")
+
+    pending_payment_count = 0
+
+    paid_amount = Decimal("0")
+    balance_amount = Decimal("0")
+
+    if project:
+
+        payment_schedule = list(
+            ProjectPayment.objects
+            .filter(project=project)
+            .order_by("payment_id")
+        )
+
+        project_value = (
+            getattr(
+                project,
+                "project_value",
+                Decimal("0")
+            ) or Decimal("0")
+        )
+
+        project_profit = (
+            getattr(
+                project,
+                "project_profit",
+                Decimal("0")
+            ) or Decimal("0")
+        )
+
+        # =====================================
+        # TOTAL PAID AMOUNT
+        # =====================================
+
+        total_paid = sum(
+
+            (
+                payment.paid_amount
+
+                if (
+                    payment.paid_amount is not None
+                    and payment.paid_amount > 0
+                )
+
+                else (
+
+                    payment.amount
+
+                    if (
+                        (payment.status or "").strip().lower()
+                        == "paid"
+                    )
+
+                    else Decimal("0")
+
+                )
+
+            )
+
+            for payment in payment_schedule
+
+        )
+
+        # =====================================
+        # TOTAL PAYMENT AMOUNT
+        # =====================================
+
+        total_payment_amount = sum(
+
+            (
+                payment.amount
+                if payment.amount is not None
+                else Decimal("0")
+            )
+
+            for payment in payment_schedule
+
+        )
+
+        pending_amount = max(
+            total_payment_amount - total_paid,
+            Decimal("0")
+        )
+
+        # =====================================
+        # PAYMENT RECEIVED PERCENTAGE
+        # =====================================
+
+        payment_received_percentage = (
+
+            min(
+                (
+                    total_paid
+                    / project_value
+                    * Decimal("100")
+                ),
+                Decimal("100")
+            )
+
+            if project_value and project_value > 0
+
+            else Decimal("0")
+
+        )
+
+        # =====================================
+        # PENDING INSTALLMENTS
+        # =====================================
+
+        pending_payment_count = sum(
+
+            1
+
+            for payment in payment_schedule
+
+            if (
+                (payment.status or "").strip().lower()
+                != "paid"
+            )
+
+        )
+
+        paid_amount = total_paid
+
+        balance_amount = max(
+            project_value - paid_amount,
+            Decimal("0")
+        )
+
+    # =========================================
+    # 8. RECENT EXECUTION UPDATES
+    # =========================================
+
+    for room in project_rooms_data:
+
+        for work in room["works"]:
+
+            if work["remarks"]:
+
+                update_date = (
+                    work["completed_date"]
+                    or work["start_date"]
+                )
+
+                execution_updates.append({
+
+                    "room_name": room["room_name"],
+
+                    "work_name": work["work_name"],
+
+                    "work_name_display": work["work_name_display"],
+
+                    "status": work["status"],
+
+                    "remarks": work["remarks"],
+
+                    "start_date": work["start_date"],
+
+                    "completed_date": work["completed_date"],
+
+                    "update_date": update_date,
+
+                })
+
+    # Latest dates first
+    execution_updates.sort(
+        key=lambda item: item["update_date"] or "",
+        reverse=True
+    )
+
+    execution_updates = execution_updates[:4]
+
+    # =========================================
+    # 9. CLIENT DETAILS
+    # =========================================
+
+    client = getattr(
+        request.user,
+        "client_account",
+        None
+    )
+
+    # =========================================
+    # 10. TEMPLATE CONTEXT
+    # =========================================
+
+    context = {
+
+        # Project
+        "projects": projects,
+
+        "project": project,
+
+        "status_choices": Project.PROJECT_STATUS,
+
+        "progress": progress,
+
+        "client": client,
+
+        # Rooms and Works
+        "project_rooms_data": project_rooms_data,
+
+        "total_rooms": total_rooms,
+
+        "total_works": total_works,
+
+        # Execution Statistics
+        "execution_progress": execution_progress,
+
+        "completed_works": completed_works,
+
+        "in_progress_works": in_progress_works,
+
+        "pending_works": pending_works,
+
+        "execution_updates": execution_updates,
+
+        # Project Timeline
+        "stage_milestones": stage_milestones,
+
+        # Payment
+        "payment_schedule": payment_schedule,
+
+        "project_value": project_value,
+
+        "project_profit": project_profit,
+
+        "total_paid": total_paid,
+
+        "paid_amount": paid_amount,
+
+        "total_payment_amount": total_payment_amount,
+
+        "pending_amount": pending_amount,
+
+        "payment_received_percentage": payment_received_percentage,
+
+        "pending_payment_count": pending_payment_count,
+
+        "balance_amount": balance_amount,
+
+    }
+
+    # =========================================
+    # 11. RENDER DASHBOARD
+    # =========================================
+
+    return render(
+        request,
+        "client/client_dashboard.html",
+        context
+    )

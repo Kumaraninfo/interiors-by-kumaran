@@ -59,13 +59,7 @@
 
                 <div class="project-banner-top">
 
-                    <span class="project-code-badge">
-                        {{ project.project_code }}
-                    </span>
-
-                    <span class="stage stage-{{ project.current_status }}">
-                        {{ project.get_current_status_display }}
-                    </span>
+                    
 
                 </div>
 
@@ -254,39 +248,39 @@
         <div class="tab-content" id="projectTabContent">
 
         <section id="overview" class="tab-pane fade show active" role="tabpanel" aria-labelledby="overview-tab">
-            {% include 'includes/project_tabs/overview.html' %}
+            {% include 'includes/client_tabs/overview_client.html' %}
         </section>
 
         <section id="quotation" class="tab-pane fade" role="tabpanel" aria-labelledby="quotation-tab">
-            {% include 'includes/project_tabs/quotation.html' %}
+            {% include 'includes/client_tabs/quotation_client.html' %}
         </section>
 
         <section id="payment" class="tab-pane fade" role="tabpanel" aria-labelledby="payment-tab">
-            {% include 'includes/project_tabs/payment.html' %}
+            {% include 'includes/client_tabs/payment_client.html' %}
         </section>
 
         <section id="site-visit" class="tab-pane fade" role="tabpanel" aria-labelledby="site-visit-tab">
-            {% include 'includes/project_tabs/site_visit.html' %}
+            {% include 'includes/client_tabs/site_visit_client.html' %}
         </section>
 
         <section id="design" class="tab-pane fade" role="tabpanel" aria-labelledby="design-tab">
-            {% include 'includes/project_tabs/design.html' %}
+            {% include 'includes/client_tabs/design_client.html' %}
         </section>
 
         <section id="materials" class="tab-pane fade" role="tabpanel" aria-labelledby="materials-tab">
-            {% include 'includes/project_tabs/materials.html' %}
+            {% include 'includes/client_tabs/materials_client.html' %}
         </section>
 
         <section id="execution" class="tab-pane fade" role="tabpanel" aria-labelledby="execution-tab">
-            {% include 'includes/project_tabs/execution.html' %}
+            {% include 'includes/client_tabs/execution_client.html' %}
         </section>
 
         <section id="handover" class="tab-pane fade" role="tabpanel" aria-labelledby="handover-tab">
-            {% include 'includes/project_tabs/handover.html' %}
+            {% include 'includes/client_tabs/handover_client.html' %}
         </section>
 
         <section id="documents" class="tab-pane fade" role="tabpanel" aria-labelledby="documents-tab">
-            {% include 'includes/project_tabs/documents.html' %}
+            {% include 'includes/client_tabs/documents_client.html' %}
         </section>
 
         </div><!-- /.tab-content -->
@@ -337,11 +331,9 @@
 
         } 
         else if (stageIndex === currentIndex) {
-
             stage.classList.add("current");
-            dot.innerHTML = '<i class="bi bi-tools"></i>';
-
-        } 
+            dot.innerHTML = '<i class="bi bi-tools" style="display:inline-block; animation:rotateIcon 2s linear infinite;"></i>';
+        }
         else {
 
             stage.classList.add("pending");
@@ -400,6 +392,50 @@
     }
 
 });
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const projectTabs = document.getElementById("projectTabs");
+
+    if (!projectTabs) return;
+
+    const tabButtons = projectTabs.querySelectorAll(
+        'button[data-bs-toggle="pill"]'
+    );
+
+    const storageKey = "client_project_active_tab";
+
+    // Refresh செய்த பிறகு கடைசியாக open செய்த tab-ஐ restore செய்யும்
+    const savedTab = sessionStorage.getItem(storageKey);
+
+    if (savedTab) {
+
+        const savedButton = document.querySelector(savedTab);
+
+        if (savedButton) {
+            bootstrap.Tab.getOrCreateInstance(savedButton).show();
+        }
+
+    }
+
+    // User எந்த tab-ஐ click செய்தாலும் அதை save செய்யும்
+    tabButtons.forEach(function (button) {
+
+        button.addEventListener("shown.bs.tab", function (event) {
+
+            sessionStorage.setItem(
+                storageKey,
+                "#" + event.target.id
+            );
+
+        });
+
+    });
+
+});
+
 </script>
 </body>
 </html>

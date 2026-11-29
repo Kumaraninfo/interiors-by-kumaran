@@ -404,6 +404,46 @@
     }
 
 });
+document.addEventListener("DOMContentLoaded", function () {
+
+    const projectTabs = document.getElementById("projectTabs");
+
+    if (!projectTabs) return;
+
+    const tabButtons = projectTabs.querySelectorAll(
+        'button[data-bs-toggle="pill"]'
+    );
+
+    const storageKey = "client_project_active_tab";
+
+    // Refresh செய்த பிறகு கடைசியாக open செய்த tab-ஐ restore செய்யும்
+    const savedTab = sessionStorage.getItem(storageKey);
+
+    if (savedTab) {
+
+        const savedButton = document.querySelector(savedTab);
+
+        if (savedButton) {
+            bootstrap.Tab.getOrCreateInstance(savedButton).show();
+        }
+
+    }
+
+    // User எந்த tab-ஐ click செய்தாலும் அதை save செய்யும்
+    tabButtons.forEach(function (button) {
+
+        button.addEventListener("shown.bs.tab", function (event) {
+
+            sessionStorage.setItem(
+                storageKey,
+                "#" + event.target.id
+            );
+
+        });
+
+    });
+
+});
 </script>
 </body>
 </html>

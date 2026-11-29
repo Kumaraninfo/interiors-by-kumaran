@@ -1,0 +1,1239 @@
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f5f5fc;
+        color: #121836;
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        font-size: 12.5px;
+    }
+
+    /* Main page */
+    .execution-page {
+        padding: 12px;
+        max-width: 1760px;
+        margin: auto;
+    }
+
+    .execution-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 29.5%) minmax(0, 70.5%);
+        gap: 12px;
+        align-items: start;
+    }
+
+    .left-column,
+    .right-column {
+        min-width: 0;
+    }
+
+    /* Common cards */
+    .panel {
+        background: #ffffff;
+        border: 1px solid #e3e4f4;
+        border-radius: 15px;
+        box-shadow: 0 3px 12px rgba(45, 32, 105, 0.045);
+        overflow: hidden;
+    }
+
+    .panel + .panel {
+        margin-top: 12px;
+    }
+
+    .panel-padding {
+        padding: 14px 16px;
+    }
+
+    .panel-heading {
+        font-size: 14.5px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.2px;
+        color: #121836;
+        line-height: 1.25;
+    }
+
+    .panel-subtitle {
+        color: #646e87;
+        font-size: 11px;
+        margin-top: 2px;
+        line-height: 1.3;
+    }
+
+    .section-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c56d8, #572ec4);
+        color: #ffffff;
+        font-size: 14px;
+        box-shadow: 0 2px 6px rgba(91, 44, 201, 0.2);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 12px;
+    }
+
+    /* Execution summary */
+    .summary-content {
+        display: grid;
+        grid-template-columns: 42% 58%;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .completion-ring {
+        width: 126px;
+        height: 126px;
+        max-width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            #5d27c9 0%,
+            #733dd8 {{ execution_progress }}%,
+            #e1e1f0 {{ execution_progress }}%,
+            #e1e1f0 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+        position: relative;
+    }
+
+    .completion-ring::before {
+        content: "";
+        position: absolute;
+        inset: 11px;
+        border-radius: 50%;
+        background: #ffffff;
+    }
+
+    .completion-center {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+
+    .completion-number {
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -1px;
+        color: #121836;
+    }
+
+    .completion-label {
+        font-size: 11.5px;
+        color: #646e87;
+        margin-top: 2px;
+        font-weight: 500;
+    }
+
+    .summary-list {
+        border-left: 1px solid #ececf6;
+        padding-left: 12px;
+    }
+
+    .summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 0;
+        border-bottom: 1px solid #f2f2fa;
+    }
+
+    .summary-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .summary-row:first-child {
+        padding-top: 0;
+    }
+
+    .summary-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11.5px;
+        color: #252d47;
+        font-weight: 500;
+    }
+
+    .summary-label i {
+        font-size: 13.5px;
+        width: 15px;
+        text-align: center;
+    }
+
+    .icon-purple { color: #5b2cc9; }
+    .icon-green { color: #16a34a; }
+    .icon-amber { color: #d99b16; }
+    .icon-muted-purple { color: #8b6cd9; }
+
+    .summary-number {
+        color: #121836;
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    /* Room-wise progress */
+    .room-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .room-select {
+        display: flex;
+        width: 100%;
+        text-align: left;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 9px;
+        border: 1px solid transparent;
+        border-bottom: 1px solid #ededf6;
+        border-radius: 10px;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #121836;
+    }
+
+    .room-select:last-child {
+        border-bottom-color: transparent;
+    }
+
+    .room-select:hover {
+        background: #f8f6ff;
+    }
+
+    .room-select.active {
+        background: linear-gradient(90deg, #ece6ff 0%, #f5f2ff 100%);
+        border: 1px solid #c4b2fa;
+        box-shadow: 0 2px 6px rgba(91, 44, 201, 0.07);
+    }
+
+    .room-thumbnail {
+        width: 78px;
+        height: 48px;
+        flex-shrink: 0;
+        border-radius: 7px;
+        background: linear-gradient(135deg, #efe1cf, #d8bfa2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: #7c5c3b;
+        font-size: 20px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .room-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .room-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .room-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 1px;
+        color: #121836;
+    }
+
+    .room-meta {
+        color: #646e87;
+        font-size: 10.5px;
+    }
+
+    .room-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+    }
+
+    .room-progress-row .progress {
+        flex: 1;
+    }
+
+    .room-percentage {
+        min-width: 34px;
+        text-align: right;
+        font-size: 12px;
+        font-weight: 750;
+        color: #121836;
+    }
+
+    .room-chevron {
+        color: #2d3553;
+        font-size: 13px;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .room-select.active .room-chevron {
+        color: #5b2cc9;
+        transform: translateX(2px);
+    }
+
+    .room-check {
+        width: 18px;
+        height: 18px;
+        background: #22c55e;
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    /* Progress bars */
+    .progress {
+        height: 5.5px;
+        background: #e2e0f2;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, #6e3ed8, #5824c4);
+        border-radius: 20px;
+        height: 100%;
+    }
+
+    .progress-bar.complete {
+        background: #16a34a;
+    }
+
+    /* Room execution details */
+    .room-details-panel[hidden] {
+        display: none !important;
+    }
+
+    .room-details-header {
+        display: grid;
+        grid-template-columns: 225px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .room-main-image {
+        width: 100%;
+        height: 106px;
+        object-fit: cover;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e7d5be, #f7eee3);
+        border: 1px solid #e6e4f2;
+        overflow: hidden;
+    }
+
+    .room-main-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .room-details-summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .room-details-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15.5px;
+        font-weight: 750;
+        margin-bottom: 7px;
+        color: #121836;
+    }
+
+    .room-details-title i {
+        color: #5b2cc9;
+        font-size: 18px;
+    }
+
+    .scope-text {
+        font-size: 12px;
+        margin-bottom: 10px;
+        line-height: 1.45;
+        color: #2f3752;
+    }
+
+    .scope-text strong {
+        color: #121836;
+        font-weight: 700;
+    }
+
+    .room-completion {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .room-completion .progress {
+        flex: 1;
+        height: 7px;
+    }
+
+    .room-completion strong {
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 750;
+        color: #121836;
+    }
+
+    /* Work table */
+    .work-table {
+        width: 100%;
+        margin-bottom: 0;
+        vertical-align: middle;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .work-table thead th {
+        background: #f1f0f8;
+        color: #1e253d;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 0;
+        padding: 8px 10px;
+    }
+
+    .work-table thead th:first-child {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .work-table thead th:last-child {
+        border-radius: 0 8px 8px 0;
+    }
+
+    .work-table td {
+        font-size: 11.5px;
+        padding: 8px 10px;
+        border-bottom: 1px solid #ededf6;
+        color: #1f263e;
+    }
+
+    .work-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .work-item-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .work-item-icon {
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #2c3554;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .work-table .work-name {
+        font-weight: 650;
+        color: #121836;
+        font-size: 11.5px;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 10.5px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .status-completed {
+        background: #e6f7ec;
+        color: #15803d;
+    }
+
+    .status-progress {
+        background: #ede8ff;
+        color: #5b2cc9;
+    }
+
+    .status-pending {
+        background: #f1f2f7;
+        color: #555e73;
+    }
+
+    /* Recent updates */
+    .updates-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 11px;
+    }
+
+    .updates-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .update-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid #e4e5f3;
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(38, 28, 90, 0.04);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .update-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(38, 28, 90, 0.08);
+    }
+
+    .update-visual {
+        height: 98px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #efeaff, #f8f7ff);
+        color: #5b2cc9;
+        font-size: 26px;
+        overflow: hidden;
+    }
+
+    .update-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .update-footer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 9px;
+        background: #ffffff;
+        border-top: 1px solid #f0f0f8;
+        font-size: 11px;
+        font-weight: 650;
+        color: #121836;
+    }
+
+    .update-footer i.icon-done { color: #16a34a; font-size: 12px; }
+    .update-footer i.icon-prog { color: #5b2cc9; font-size: 12px; }
+    .update-footer i.icon-pend { color: #646e87; font-size: 12px; }
+
+    .update-footer-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .updates-link {
+        color: #5b2cc9;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .updates-link:hover {
+        color: #4115a3;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .execution-layout {
+            grid-template-columns: minmax(280px, 36%) minmax(0, 64%);
+        }
+
+        .room-details-header {
+            grid-template-columns: 1fr;
+        }
+
+        .room-main-image {
+            height: 150px;
+        }
+
+        .updates-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 767px) {
+        .execution-page {
+            padding: 10px;
+        }
+
+        .execution-layout {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .panel-padding {
+            padding: 12px;
+        }
+
+        .summary-content {
+            grid-template-columns: 1fr;
+        }
+
+        .completion-ring {
+            width: 120px;
+            height: 120px;
+        }
+
+        .summary-list {
+            border-left: 0;
+            padding-left: 0;
+        }
+
+        .room-thumbnail {
+            width: 68px;
+            height: 46px;
+        }
+
+        .room-details-title {
+            font-size: 14.5px;
+        }
+
+        .room-completion {
+            flex-wrap: wrap;
+        }
+
+        .room-completion .progress {
+            min-width: 100%;
+        }
+
+        .updates-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .update-visual {
+            height: 90px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .room-thumbnail {
+            width: 58px;
+            height: 44px;
+        }
+
+        .room-name {
+            font-size: 12px;
+        }
+
+        .room-meta {
+            font-size: 10px;
+        }
+
+        .room-percentage {
+            font-size: 11px;
+        }
+
+        .updates-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .summary-row > div:nth-child(2) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+</style>
+
+<div class="container-fluid execution-page">
+
+{% if project %}
+
+<div class="execution-layout">
+
+    <!-- LEFT SIDE -->
+    <div class="left-column">
+
+        <!-- Execution Summary -->
+        <section class="panel panel-padding mb-3">
+
+            <div class="section-heading">
+                <div class="section-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <div>
+                    <h3 class="panel-heading">Execution Overview</h3>
+                    <div class="panel-subtitle">
+                        On-site work progress and current status
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-content">
+
+                <div class="completion-ring">
+                    <div class="completion-center">
+                        <div class="completion-number">
+                            {{ execution_progress }}%
+                        </div>
+                        <div class="completion-label">
+                            Completed
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-list">
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="bi bi-house-door icon-purple"></i>
+                            Total Rooms
+                        </div>
+                        <div class="summary-number">
+                            {{ total_rooms }}
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="bi bi-layers icon-purple"></i>
+                            Total Work Items
+                        </div>
+                        <div class="summary-number">
+                            {{ total_works }}
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="bi bi-check-circle icon-green"></i>
+                            Completed
+                        </div>
+                        <div class="summary-number">
+                            {{ completed_works }}
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="bi bi-clock icon-amber"></i>
+                            In Progress
+                        </div>
+                        <div class="summary-number">
+                            {{ in_progress_works }}
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="bi bi-dash-circle-dotted icon-muted-purple"></i>
+                            Pending
+                        </div>
+                        <div class="summary-number">
+                            {{ pending_works }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Room-wise Progress -->
+        <section class="panel panel-padding">
+
+            <div class="section-heading">
+                <div class="section-icon">
+                    <i class="bi bi-layers"></i>
+                </div>
+
+                <div>
+                    <h3 class="panel-heading">Room-wise Progress</h3>
+                    <div class="panel-subtitle">
+                        Execution status for each room / area.
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-list">
+
+                {% for room in project_rooms_data %}
+
+                <button
+                    type="button"
+                    class="room-select {% if forloop.first %}active{% endif %}"
+                    data-room-target="room-panel-{{ forloop.counter0 }}"
+                    aria-controls="room-panel-{{ forloop.counter0 }}"
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                >
+
+                    <div class="room-thumbnail">
+                        {% if room.image %}
+                            <img src="{{ room.image.url }}" alt="{{ room.room_name }}">
+                        {% elif "living" in room.room_name|lower or "hall" in room.room_name|lower %}
+                            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=80" alt="{{ room.room_name }}">
+                        {% elif "kitchen" in room.room_name|lower %}
+                            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80" alt="{{ room.room_name }}">
+                        {% elif "pooja" in room.room_name|lower or "prayer" in room.room_name|lower %}
+                            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80" alt="{{ room.room_name }}">
+                        {% elif "bed" in room.room_name|lower %}
+                            <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=400&q=80" alt="{{ room.room_name }}">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80" alt="{{ room.room_name }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="room-info">
+
+                        <div class="room-name">
+                            {{ room.room_name }}
+                        </div>
+
+                        <div class="room-meta">
+                            {{ room.completed_works }} / {{ room.works_count }} Work Items
+                        </div>
+
+                        <div class="room-progress-row">
+
+                            <div class="progress">
+                                <div
+                                    class="progress-bar {% if room.progress_percentage == 100 %}complete{% endif %}"
+                                    role="progressbar"
+                                    style="width:{{ room.progress_percentage }}%;"
+                                    aria-valuenow="{{ room.progress_percentage }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                ></div>
+                            </div>
+
+                            <span class="room-percentage">
+                                {{ room.progress_percentage }}%
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% if room.progress_percentage == 100 %}
+                        <span class="room-check">
+                            <i class="bi bi-check-lg"></i>
+                        </span>
+                    {% else %}
+                        <i class="bi bi-chevron-right room-chevron"></i>
+                    {% endif %}
+
+                </button>
+
+                {% empty %}
+
+                <div class="text-secondary small py-3">
+                    No rooms have been added to this project yet.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="right-column">
+
+        <!-- Room Execution Details -->
+        {% for room in project_rooms_data %}
+
+        <section
+            id="room-panel-{{ forloop.counter0 }}"
+            class="panel panel-padding mb-3 room-details-panel"
+            data-room-panel
+            {% if not forloop.first %}hidden{% endif %}
+        >
+
+            <div class="room-details-header">
+
+                <div class="room-main-image">
+                    {% if room.image %}
+                        <img src="{{ room.image.url }}" alt="{{ room.room_name }}">
+                    {% elif "living" in room.room_name|lower or "hall" in room.room_name|lower %}
+                        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=85" alt="{{ room.room_name }}">
+                    {% elif "kitchen" in room.room_name|lower %}
+                        <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=85" alt="{{ room.room_name }}">
+                    {% elif "pooja" in room.room_name|lower or "prayer" in room.room_name|lower %}
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=85" alt="{{ room.room_name }}">
+                    {% elif "bed" in room.room_name|lower %}
+                        <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=85" alt="{{ room.room_name }}">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=85" alt="{{ room.room_name }}">
+                    {% endif %}
+                </div>
+
+                <div class="room-details-summary">
+
+                    <div class="room-details-title">
+                        {% if "living" in room.room_name|lower or "hall" in room.room_name|lower %}
+                            <i class="bi bi-tv"></i>
+                        {% elif "kitchen" in room.room_name|lower %}
+                            <i class="bi bi-cup-hot"></i>
+                        {% elif "bed" in room.room_name|lower %}
+                            <i class="bi bi-lamp"></i>
+                        {% else %}
+                            <i class="bi bi-house-door"></i>
+                        {% endif %}
+                        <span>
+                            {{ room.room_name }} – Execution Details
+                        </span>
+                    </div>
+
+                    <div class="scope-text">
+                        <strong>Scope of Work :</strong>
+                        {% if room.description %}
+                            {{ room.description }}
+                        {% else %}
+                            {{ room.works_count }} Work Items
+                        {% endif %}
+                    </div>
+
+                    <div class="room-completion">
+
+                        <div class="progress">
+                            <div
+                                class="progress-bar {% if room.progress_percentage == 100 %}complete{% endif %}"
+                                role="progressbar"
+                                style="width:{{ room.progress_percentage }}%;"
+                                aria-valuenow="{{ room.progress_percentage }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                            ></div>
+                        </div>
+
+                        <strong>
+                            {{ room.progress_percentage }}% Completed
+                            ({{ room.completed_works }} / {{ room.works_count }})
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Work Items Table -->
+            <div class="table-responsive">
+
+                <table class="table work-table">
+
+                    <thead>
+                        <tr>
+                            <th>Work Item</th>
+                            <th>Status</th>
+                            <th>Start Date</th>
+                            <th>Completion</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for work in room.works %}
+
+                        <tr>
+
+                            <td>
+                                <div class="work-item-cell">
+                                    <span class="work-item-icon">
+                                        {% if "paint" in work.work_name_display|lower %}
+                                            <i class="bi bi-paint-bucket"></i>
+                                        {% elif "ceiling" in work.work_name_display|lower %}
+                                            <i class="bi bi-grid-1x2"></i>
+                                        {% elif "light" in work.work_name_display|lower or "electric" in work.work_name_display|lower %}
+                                            <i class="bi bi-lightbulb"></i>
+                                        {% elif "tv" in work.work_name_display|lower or "panel" in work.work_name_display|lower %}
+                                            <i class="bi bi-tv"></i>
+                                        {% elif "furniture" in work.work_name_display|lower or "wardrobe" in work.work_name_display|lower or "wood" in work.work_name_display|lower %}
+                                            <i class="bi bi-door-closed"></i>
+                                        {% elif "floor" in work.work_name_display|lower or "tile" in work.work_name_display|lower %}
+                                            <i class="bi bi-border-all"></i>
+                                        {% else %}
+                                            <i class="bi bi-hammer"></i>
+                                        {% endif %}
+                                    </span>
+                                    <div>
+                                        <div class="work-name">
+                                            {{ work.work_name_display }}
+                                        </div>
+                                        {% if work.work_description %}
+                                        <div class="text-secondary" style="font-size:10.5px;">
+                                            {{ work.work_description }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if work.status == "completed" %}
+                                    <span class="status-pill status-completed">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Completed
+                                    </span>
+                                {% elif work.status == "in_progress" %}
+                                    <span class="status-pill status-progress">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                        In Progress
+                                    </span>
+                                {% else %}
+                                    <span class="status-pill status-pending">
+                                        <i class="bi bi-circle"></i>
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if work.start_date %}
+                                    {{ work.start_date|date:"d M Y" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if work.completed_date %}
+                                    {{ work.completed_date|date:"d M Y" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ work.remarks|default:"—" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-3">
+                                No work items added for this room.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+
+        <!-- Recent Site Updates -->
+        <section class="panel panel-padding">
+
+            <div class="updates-header">
+
+                <div class="section-heading mb-0">
+                    <div class="section-icon">
+                        <i class="bi bi-camera"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="panel-heading">
+                            Recent Site Updates
+                        </h3>
+                        <div class="panel-subtitle">
+                            Latest work progress from site.
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#" class="updates-link">
+                    View All Updates <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            <div class="updates-grid">
+
+                {% for update in execution_updates %}
+
+                <div class="update-card" title="{{ update.remarks|default:update.room_name }}">
+
+                    <div class="update-visual">
+                        {% if update.image %}
+                            <img src="{{ update.image.url }}" alt="{{ update.work_name_display }}">
+                        {% elif "ceiling" in update.work_name_display|lower %}
+                            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=500&q=80" alt="{{ update.work_name_display }}">
+                        {% elif "paint" in update.work_name_display|lower %}
+                            <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=500&q=80" alt="{{ update.work_name_display }}">
+                        {% elif "tv" in update.work_name_display|lower or "panel" in update.work_name_display|lower %}
+                            <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=500&q=80" alt="{{ update.work_name_display }}">
+                        {% elif "light" in update.work_name_display|lower %}
+                            <img src="https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?auto=format&fit=crop&w=500&q=80" alt="{{ update.work_name_display }}">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=500&q=80" alt="{{ update.work_name_display }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="update-footer">
+
+                        {% if update.status == "completed" %}
+                            <i class="bi bi-check-circle-fill icon-done"></i>
+                            <span class="update-footer-text">{{ update.work_name_display }} – Completed</span>
+                        {% elif update.status == "in_progress" %}
+                            <i class="bi bi-arrow-repeat icon-prog"></i>
+                            <span class="update-footer-text">{{ update.work_name_display }} – In Progress</span>
+                        {% else %}
+                            <i class="bi bi-circle icon-pend"></i>
+                            <span class="update-footer-text">{{ update.work_name_display }} – Pending</span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <div class="text-secondary small py-3">
+                    No site updates have been recorded yet.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="panel panel-padding text-center">
+
+    <div class="section-icon mx-auto mb-3">
+        <i class="bi bi-folder2-open"></i>
+    </div>
+
+    <h3 class="fw-bold">No Project Found</h3>
+
+    <p class="text-secondary mb-0">
+        No project is currently linked to this client account.
+    </p>
+
+</div>
+
+{% endif %}
+
+</div>
+<!-- Room Selection JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const roomButtons = document.querySelectorAll("[data-room-target]");
+    const roomPanels = document.querySelectorAll("[data-room-panel]");
+
+    roomButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const targetId = button.dataset.roomTarget;
+
+            roomButtons.forEach(function (item) {
+                const selected = item === button;
+                item.classList.toggle("active", selected);
+                item.setAttribute("aria-pressed", selected ? "true" : "false");
+            });
+
+            roomPanels.forEach(function (panel) {
+                panel.hidden = panel.id !== targetId;
+            });
+
+        });
+
+    });
+
+});
+</script>
+<!-- Room Selection JavaScript -->
+<!-- <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const roomButtons = document.querySelectorAll("[data-room-target]");
+    const roomPanels = document.querySelectorAll("[data-room-panel]");
+
+    roomButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const targetId = button.dataset.roomTarget;
+
+            roomButtons.forEach(function (item) {
+                const selected = item === button;
+                item.classList.toggle("active", selected);
+                item.setAttribute("aria-pressed", selected ? "true" : "false");
+            });
+
+            roomPanels.forEach(function (panel) {
+                panel.hidden = panel.id !== targetId;
+            });
+
+        });
+
+    });
+
+});
+</script> -->
