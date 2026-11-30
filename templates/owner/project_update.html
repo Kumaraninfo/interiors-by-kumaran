@@ -262,7 +262,14 @@
         </section>
 
         <section id="quotation" class="tab-pane fade" role="tabpanel" aria-labelledby="quotation-tab">
-            {% include 'includes/project_tabs/quotation.html' %}
+
+            <form method="POST" action="" id="quotationUpdateForm">
+                {% csrf_token %}
+
+                {% include 'includes/project_tabs/quotation.html' %}
+
+            </form>
+
         </section>
 
         <section id="payment" class="tab-pane fade" role="tabpanel" aria-labelledby="payment-tab">
@@ -416,7 +423,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const storageKey = "client_project_active_tab";
 
-    // Refresh செய்த பிறகு கடைசியாக open செய்த tab-ஐ restore செய்யும்
+    // Refresh pannina last opened tab restore aagum
     const savedTab = sessionStorage.getItem(storageKey);
 
     if (savedTab) {
@@ -429,7 +436,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // User எந்த tab-ஐ click செய்தாலும் அதை save செய்யும்
+    // User endha tab click pannalum save aagum
     tabButtons.forEach(function (button) {
 
         button.addEventListener("shown.bs.tab", function (event) {
@@ -440,6 +447,30 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         });
+
+    });
+
+    // Browser Back / Forward navigation
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+
+            const overviewTab = document.getElementById("overview-tab");
+
+            if (overviewTab) {
+
+                // Back button use pannumbodhu Overview open aagum
+                bootstrap.Tab.getOrCreateInstance(overviewTab).show();
+
+                // Saved tab-um Overview-ah update aagum
+                sessionStorage.setItem(
+                    storageKey,
+                    "#overview-tab"
+                );
+
+            }
+
+        }
 
     });
 

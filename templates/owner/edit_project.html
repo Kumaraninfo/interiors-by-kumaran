@@ -1136,6 +1136,104 @@ textarea.form-control {
     #paymentScheduleTable thead th { padding: 10px 8px; }
     #paymentScheduleTable tbody td { padding: 7px 6px; }
 }
+
+/* Room & Work selector UI */
+.room-work-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:stretch}
+.room-add-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-width:max-content}
+.room-add-controls .form-select{width:190px;min-width:190px;flex:0 0 190px}
+.room-add-controls .btn{height:38px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 auto}
+.room-add-controls .form-select{height:38px;line-height:1.4}
+.room-work-panel-head{align-items:flex-start}
+.room-work-panel-head h5,.room-work-panel-head p{margin-top:0;text-align:left}
+.room-work-panel-body h6{text-align:left}
+.room-work-table-wrap th,.room-work-table-wrap td{vertical-align:middle;text-align:left}
+@media(max-width:575.98px){.room-add-controls{width:100%;min-width:0}.room-add-controls .form-select{flex:1 1 auto;min-width:0;width:auto}.room-add-controls #addRoomBtn{flex:0 0 auto}}
+.room-picker{border:1px solid #e5e7f0;border-radius:14px;background:#fff;padding:12px;height:max-content}
+.room-picker-title{font-size:13px;font-weight:800;color:#18264b;padding:8px 10px 12px}
+.room-picker-list{display:flex;flex-direction:column;gap:8px}
+.room-picker-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #e8eaf2;background:#fff;border-radius:10px;padding:12px;color:#1c2948;transition:.18s}
+.room-picker-item:hover{border-color:#b6a3ff;background:#faf8ff}
+.room-picker-item.active{border-color:#a78bfa;background:#f1eaff;color:#4c1d95;box-shadow:inset 3px 0 #6d28d9}
+.room-picker-item .room-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#eee7ff;color:#6d28d9;flex:0 0 auto}
+.room-picker-item .room-label{font-size:12px;font-weight:750;display:block}
+.room-picker-item small{font-size:11px;color:#78839a}
+.room-picker-item .bi-chevron-right{margin-left:auto}
+.room-work-panel{border:1px solid #e5e7f0;border-radius:14px;background:#fff;min-width:0;overflow:hidden}
+.room-work-panel-head{padding:20px 22px;border-bottom:1px solid #edf0f6;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.room-work-panel-head h5{font-size:19px;font-weight:800;color:#172449;margin:0 0 5px}
+.room-work-panel-head p{font-size:12px;color:#7b8498;margin:0}
+.room-meta-strip{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#65718a;margin-top:9px}
+.room-meta-strip span{display:flex;gap:5px;align-items:center}
+.room-work-panel-body{padding:18px 20px}
+.room-work-table-wrap{overflow:auto;border:1px solid #e8ebf3;border-radius:10px}
+.room-work-table{width:100%;border-collapse:collapse;font-size:12px;min-width:680px}
+.room-work-table th{background:#f5f4fc;color:#56617a;font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:12px 11px;text-align:left;white-space:nowrap}
+.room-work-table td{padding:12px 11px;border-top:1px solid #edf0f5;color:#26334f;vertical-align:middle}
+.room-work-table tbody tr:hover td{background:#fbfaff}
+.work-edit-btn,.work-delete-btn{width:34px;height:34px;border:0;border-radius:8px;display:inline-grid;place-items:center}
+.work-edit-btn{background:#f0eaff;color:#5b21b6}.work-delete-btn{background:#fff1f1;color:#d62828}
+.room-work-empty{text-align:center;padding:35px 12px;color:#8a93a5;font-size:12px}
+.room-hidden-source{display:none!important}
+.work-edit-modal .modal-content{border:1px solid #e7e3f5;border-radius:16px;box-shadow:0 20px 60px #2020442b}
+.work-edit-modal .modal-header{padding:18px 22px;border-bottom:1px solid #edf0f6}
+.work-edit-modal .modal-title{font-size:17px;font-weight:800;color:#172449}
+.work-edit-modal .modal-body{padding:20px 22px}
+.work-edit-modal .modal-footer{padding:14px 22px;border-top:1px solid #edf0f6}
+@media(max-width:800px){.room-work-layout{grid-template-columns:1fr}.room-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.room-work-panel-head{padding:16px}.room-work-panel-body{padding:12px}}
+@media(max-width:480px){.room-picker-list{grid-template-columns:1fr}.room-work-panel-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Compact project metadata aligned with the Edit Project heading */
+.edit-heading{align-items:flex-start;gap:20px}
+.project-heading-meta{display:flex;flex-direction:column;align-items:flex-end;gap:9px;max-width:min(820px,70%);min-width:0}
+.project-code-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid #e4dcfb;border-radius:9px;background:#f4efff;color:#6840b6;font-size:12px;font-weight:800;white-space:nowrap}
+.project-heading-fields{display:grid;grid-template-columns:repeat(4,minmax(135px,1fr));gap:8px;width:100%}
+.project-heading-field{min-width:0}
+.project-heading-field label{display:block;margin:0 0 4px;color:#68738a;font-size:10px;font-weight:750;white-space:nowrap}
+.project-heading-field .form-control,.project-heading-field .form-select{min-height:34px;height:34px;padding:5px 8px;font-size:11px;border-color:#e5def4;background:#fff}
+.stage-history-trigger-row{margin:8px 0 14px}
+.stage-history-open-btn{display:flex;align-items:center;gap:9px;width:100%;padding:10px 13px;border:1px solid #e7def8;border-radius:10px;background:linear-gradient(110deg,#faf7ff,#fff);color:#5b3c9b;font-size:12px;font-weight:750;text-align:left;box-shadow:0 3px 10px rgba(91,60,155,.05)}
+.stage-history-open-btn{cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease}
+.stage-history-open-btn:hover,.stage-history-open-btn:focus-visible{background:linear-gradient(110deg,#eee5ff,#f8f4ff);border-color:#bda4f2;color:#4b278d;box-shadow:0 7px 18px rgba(91,60,155,.15);transform:translateY(-1px)}
+.stage-history-open-btn:hover>i:first-child,.stage-history-open-btn:focus-visible>i:first-child{background:#d9c8ff;color:#5b2ca8}
+.stage-history-open-btn:hover .stage-history-count,.stage-history-open-btn:focus-visible .stage-history-count{background:#d9c8ff;color:#4b278d}
+.stage-history-open-btn:focus-visible{outline:3px solid rgba(139,92,246,.2);outline-offset:2px}
+.stage-history-open-btn:active{transform:translateY(0);box-shadow:0 2px 6px rgba(91,60,155,.1)}
+.stage-history-open-btn>i:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#eee6ff;color:#7545c8;font-size:15px}
+.stage-history-count{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:22px;padding:0 6px;border-radius:20px;background:#eee6ff;color:#6840b6;font-size:10px}
+.stage-history-modal .modal-content{border:1px solid #e7def8;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(39,25,72,.22)}
+.stage-history-modal .modal-header{padding:20px 26px;background:linear-gradient(135deg,#b89af8,#eee5ff);border-bottom:1px solid #e7def8}
+.stage-history-modal .modal-title{font-size:19px;font-weight:800;color:#342354}
+.stage-history-modal .modal-body{padding:22px 26px;max-height:76vh;overflow-y:auto}
+.stage-history-modal .stage-history-list{padding:20px;border:1px solid #eee8f8;border-radius:12px;background:#fff}
+.stage-history-modal .stage-history-item{gap:14px!important;padding-bottom:16px;margin-bottom:16px!important}
+.stage-history-modal .stage-history-icon{width:36px;height:36px;min-width:36px;font-size:14px;background:#8b5cf6}
+.stage-history-modal .stage-history-item strong{font-size:14px;color:#3d3156}
+.stage-history-modal .stage-history-item small,.stage-history-modal .stage-history-item p{font-size:12px;line-height:1.55}
+.stage-history-modal .stage-history-item .flex-grow-1{overflow-wrap:anywhere}
+/* Left room selector: keep its border fixed and start scrolling from the top of the list */
+.room-work-layout{align-items:stretch}
+.room-picker{height:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px}
+.room-picker-title{flex:0 0 auto;margin:0;padding:8px 10px 12px}
+.room-picker-list{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding:0 4px 4px 0;scrollbar-gutter:stable;overscroll-behavior:contain}
+@media(max-width:1100px){.project-heading-meta{max-width:100%;align-items:stretch}.project-heading-fields{grid-template-columns:repeat(2,minmax(135px,1fr))}}
+@media(max-width:767.98px){.edit-heading{flex-direction:column}.project-heading-meta{width:100%;max-width:100%;align-items:stretch}.project-heading-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){.stage-history-modal .modal-dialog{width:calc(100% - 24px);max-width:none;margin:12px auto}.stage-history-modal .modal-body{padding:14px;max-height:78vh}.stage-history-modal .modal-header{padding:15px 16px}.stage-history-modal .stage-history-list{padding:13px}}
+@media(max-width:480px){.project-heading-fields{grid-template-columns:1fr 1fr;gap:7px}.project-heading-field label{white-space:normal;font-size:9px}}
+
+
+
+/* Requested modal-based project status and payment controls */
+.status-modal-trigger{width:100%;min-height:34px;padding:5px 8px;border:1px solid #e5def4;border-radius:8px;background:#f4efff;color:#6840b6;font-size:11px;font-weight:750;text-align:left;white-space:nowrap}
+.status-modal-trigger:hover{background:#eee6ff;color:#4c1d95;border-color:#cbb8f5}
+#paymentDetailsModal .modal-dialog{width:min(1200px,calc(100% - 32px));max-width:1200px}
+#paymentDetailsModal .modal-content{border-radius:16px;overflow:hidden}
+#paymentDetailsModal .modal-header{background:linear-gradient(135deg,#b89af8,#eee5ff);padding:20px 26px}
+#paymentDetailsModal .modal-title{font-size:19px;font-weight:800;color:#342354}
+#paymentDetailsModal .modal-body{padding:22px;max-height:78vh;overflow:auto}
+#paymentDetailsModal .modal-footer{padding:14px 22px}
+@media(max-width:767.98px){#paymentDetailsModal .modal-dialog{width:calc(100% - 20px);margin:10px auto}#paymentDetailsModal .modal-body{padding:12px;max-height:80vh}}
+
 </style>
 
 </head>
@@ -1174,21 +1272,38 @@ textarea.form-control {
 
                         <h4>Edit Project</h4>
 
-                        <p>Update client and project information</p>
+                        <p>Update client and Project information</p>
 
                     </div>
 
-                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
-
-                        {{ project.project_code }}
-
-                    </span>
+                    <div class="project-heading-meta">
+                        <div class="project-heading-fields">
+                            <div class="project-heading-field">
+                                <label>Project Status</label>
+                                <button type="button" class="btn status-modal-trigger" data-bs-toggle="modal" data-bs-target="#projectStatusModal">
+                                    <i class="bi bi-pencil-square me-1"></i> {{ project.get_current_status_display }}
+                                </button>
+                            </div>
+                            <div class="project-heading-field">
+                                <label for="headingProjectStart">Start Date</label>
+                                <input id="headingProjectStart" type="date" name="project_start_date" form="editProjectForm" class="form-control" value="{{ project.project_start_date|date:'Y-m-d' }}">
+                            </div>
+                            <div class="project-heading-field">
+                                <label for="headingTargetHandover">Target Handover</label>
+                                <input id="headingTargetHandover" type="date" name="target_handover_date" form="editProjectForm" class="form-control" value="{{ project.target_handover_date|date:'Y-m-d' }}">
+                            </div>
+                            <div class="project-heading-field">
+                                <label for="headingActualHandover">Actual Handover</label>
+                                <input id="headingActualHandover" type="date" name="actual_handover_date" form="editProjectForm" class="form-control" value="{{ project.actual_handover_date|date:'Y-m-d' }}">
+                            </div>
+                        </div>
+                    </div>
 
                 </div>
 
                 <!-- SUCCESS / ERROR MESSAGES -->
 
-                {% if messages %}
+                <!-- {% if messages %}
 
                     {% for message in messages %}
 
@@ -1230,16 +1345,40 @@ textarea.form-control {
 
                     {% endfor %}
 
-                {% endif %}
+                {% endif %} -->
 
                 <!-- ONE FORM -->
 
-                <form method="POST" class="edit-form-container">
+                <form method="POST" id="editProjectForm" class="edit-form-container">
 
                     {% csrf_token %}
 
                     <input type="hidden" name="rooms_json" id="roomsJson">
                     <input type="hidden" name="payments_json" id="paymentsJson">
+
+                    <!-- Project status editor modal -->
+                    <div class="modal fade" id="projectStatusModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                            <div class="modal-content border-0 rounded-4 shadow">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">Update Project Status</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label class="form-label" for="modalProjectStatus">Project Status</label>
+                                    <select id="modalProjectStatus" name="current_status" form="editProjectForm" class="form-select" required>
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}" {% if project.current_status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- 01 CLIENT INFORMATION -->
 
@@ -1254,102 +1393,32 @@ textarea.form-control {
                         </div>
 
                         <div class="row g-2">
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">
-
-                                    Client Name <span class="required">\*</span>
-
-                                </label>
-
-                                <input type="text"
-
-                                       name="client_name"
-
-                                       class="form-control"
-
-                                       value="{{ client.client_name }}"
-
-                                       maxlength="150"
-
-                                       required>
-
+                            <div class="col-md-4">
+                                <label class="form-label">Client Name <span class="required">*</span></label>
+                                <input type="text" name="client_name" class="form-control"
+                                       value="{{ client.client_name }}" maxlength="150" required>
                             </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">
-
-                                    Phone Number <span class="required">\*</span>
-
-                                </label>
-
-                                <input type="tel"
-
-                                       name="phone"
-
-                                       class="form-control"
-
-                                       value="{{ client.phone }}"
-
-                                       maxlength="15"
-
-                                       required>
-
+                            <div class="col-md-4">
+                                <label class="form-label">Phone Number <span class="required">*</span></label>
+                                <input type="tel" name="phone" class="form-control"
+                                       value="{{ client.phone }}" maxlength="15" required>
                             </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Alternative Phone</label>
-
-                                <input type="tel"
-
-                                       name="alternative_phone"
-
-                                       class="form-control"
-
-                                       value="{{ client.alternative_phone|default:'' }}"
-
-                                       maxlength="15">
-
+                            <div class="col-md-4">
+                                <label class="form-label">Alternative Phone Number</label>
+                                <input type="tel" name="alternate_phone" class="form-control"
+                                       value="{{ client.alternate_phone|default:'' }}" maxlength="15">
                             </div>
-
-                            <!-- <div class="col-md-6">
-
+                            <div class="col-md-6">
                                 <label class="form-label">Email Address</label>
-
-                                <input type="email"
-
-                                       name="email"
-
-                                       class="form-control"
-
-                                       value="{{ client.email|default:'' }}">
-
-                            </div> -->
-
-                            <div class="col-md-6">
-                            <label class="form-label">Email Address</label>
-                            <input type="email"
-                            name="email"
-                            class="form-control"
-                            value="{{ client.email|default:'' }}"
-                            placeholder="client@gmail.com">
+                                <input type="email" name="email" class="form-control"
+                                       value="{{ client.email|default:'' }}" placeholder="client@gmail.com">
                             </div>
-
                             <div class="col-md-6">
-                            <label class="form-label">Temporary Password</label>
-                            <input type="text"
-                            name="temporary_password"
-                            class="form-control"
-                            placeholder="Enter temporary password"
-                            autocomplete="new-password">
-                            <small class="text-muted">
-                            Create or update the client's login password.
-                            </small>
+                                <label class="form-label">Temporary Password</label>
+                                <input type="password" name="temporary_password" class="form-control"
+                                       placeholder="Enter temporary password" autocomplete="new-password">
+                                <small class="text-muted">Leave blank to keep the current password.</small>
                             </div>
-
 
                         </div>
 
@@ -1370,157 +1439,58 @@ textarea.form-control {
                         </div>
 
                         <div class="row g-2">
-
                             <div class="col-md-4">
-
-                                <label class="form-label">Project Code</label>
-
-                                <input type="text"
-
-                                       class="form-control project-code"
-
-                                       value="{{ project.project_code }}"
-
-                                       readonly>
-
-                            </div>
-
-                            <div class="col-md-4">
-
                                 <label class="form-label">Project Type</label>
-
                                 <select name="project_type" class="form-select" required>
-
                                     <option value="">Select project type</option>
-
                                     {% for type in project_types %}
-
-                                        <option value="{{ type }}"
-
-                                            {% if project.project_type == type %}selected{% endif %}>
-
-                                            {{ type }}
-
-                                        </option>
-
+                                        <option value="{{ type }}" {% if project.project_type == type %}selected{% endif %}>{{ type }}</option>
                                     {% endfor %}
-
                                     <option value="Full Home Interior" {% if project.project_type == "Full Home Interior" %}selected{% endif %}>Full Home Interior</option>
-
                                     <option value="Apartment Interior" {% if project.project_type == "Apartment Interior" %}selected{% endif %}>Apartment Interior</option>
-
                                     <option value="Villa Interior" {% if project.project_type == "Villa Interior" %}selected{% endif %}>Villa Interior</option>
-
                                     <option value="Kitchen Interior" {% if project.project_type == "Kitchen Interior" %}selected{% endif %}>Kitchen Interior</option>
-
                                     <option value="Bedroom Interior" {% if project.project_type == "Bedroom Interior" %}selected{% endif %}>Bedroom Interior</option>
-
                                     <option value="Commercial Interior" {% if project.project_type == "Commercial Interior" %}selected{% endif %}>Commercial Interior</option>
-
                                     <option value="Renovation" {% if project.project_type == "Renovation" %}selected{% endif %}>Renovation</option>
-
                                     <option value="Other" {% if project.project_type == "Other" %}selected{% endif %}>Other</option>
-
                                 </select>
-
                             </div>
-
                             <div class="col-md-4">
-
                                 <label class="form-label">Property Type</label>
-
                                 <select name="property_type" class="form-select">
-
                                     <option value="">Select property</option>
-
                                     <option value="Apartment" {% if enquiry_data.property_type == "Apartment" %}selected{% endif %}>Apartment</option>
-
                                     <option value="Individual House" {% if enquiry_data.property_type == "Individual House" %}selected{% endif %}>Individual House</option>
-
                                     <option value="Villa" {% if enquiry_data.property_type == "Villa" %}selected{% endif %}>Villa</option>
-
                                     <option value="Office" {% if enquiry_data.property_type == "Office" %}selected{% endif %}>Office</option>
-
                                     <option value="Other" {% if enquiry_data.property_type == "Other" %}selected{% endif %}>Other</option>
-
                                 </select>
-
                             </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Project Location</label>
-
-                                <input type="text"
-
-                                       name="location"
-
-                                       class="form-control"
-
-                                       value="{{ project.location }}">
-
-                            </div>
-
-                            <div class="col-md-6">
-
+                            <div class="col-md-4">
                                 <label class="form-label">Property Area (Sq.ft)</label>
-
-                                <input type="number"
-
-                                       name="area_sqft"
-
-                                       class="form-control"
-
-                                       min="0"
-
-                                       step="0.01"
-
-                                       value="{{ project.area_sqft|default_if_none:'' }}">
-
+                                <input type="number" name="area_sqft" class="form-control" min="0" step="0.01" value="{{ project.area_sqft|default_if_none:'' }}">
                             </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Google Maps Link</label>
-
-                                <input type="url"
-
-                                       name="google_map_link"
-
-                                       class="form-control"
-
-                                       value="{{ project.google_map_link }}"
-
-                                       placeholder="Paste Google Maps link">
-
-                            </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Approximate Budget</label>
-
-                                <select name="budget" class="form-select">
-
-                                    <option value="">Select budget</option>
-
-                                    <option value="Below 5 Lakhs" {% if enquiry_data.budget == "Below 5 Lakhs" %}selected{% endif %}>Below ₹5 Lakhs</option>
-
-                                    <option value="5-10 Lakhs" {% if enquiry_data.budget == "5-10 Lakhs" %}selected{% endif %}>₹5–10 Lakhs</option>
-
-                                    <option value="10-15 Lakhs" {% if enquiry_data.budget == "10-15 Lakhs" %}selected{% endif %}>₹10–15 Lakhs</option>
-
-                                    <option value="15-25 Lakhs" {% if enquiry_data.budget == "15-25 Lakhs" %}selected{% endif %}>₹15–25 Lakhs</option>
-
-                                    <option value="Above 25 Lakhs" {% if enquiry_data.budget == "Above 25 Lakhs" %}selected{% endif %}>Above ₹25 Lakhs</option>
-
-                                    <option value="Not Decided" {% if enquiry_data.budget == "Not Decided" %}selected{% endif %}>Not Decided</option>
-
-                                </select>
-
-                            </div>
-
                         </div>
 
+                        <div class="row g-2 mt-1">
+                            <div class="col-md-3">
+                                <label class="form-label">Project Location</label>
+                                <input type="text" name="location" class="form-control" value="{{ project.location }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Google Maps Link</label>
+                                <input type="url" name="google_map_link" class="form-control" value="{{ project.google_map_link }}" placeholder="Paste Google Maps link">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Latitude</label>
+                                <input type="number" name="latitude" class="form-control" step="any" min="-90" max="90" value="{{ project.latitude|default_if_none:'' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Longitude</label>
+                                <input type="number" name="longitude" class="form-control" step="any" min="-180" max="180" value="{{ project.longitude|default_if_none:'' }}">
+                            </div>
+                        </div>
                     </div>
 
                     <hr class="section-divider">
@@ -1631,13 +1601,26 @@ textarea.form-control {
                             Project Financial Details
                         </div>
                         <div class="row g-3 mb-4">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                                <label class="form-label">Approximate Budget</label>
+                                <select name="budget" class="form-select">
+                                    <option value="">Select budget</option>
+                                    <option value="Below 5 Lakhs" {% if enquiry_data.budget == "Below 5 Lakhs" %}selected{% endif %}>Below ₹5 Lakhs</option>
+                                    <option value="5-10 Lakhs" {% if enquiry_data.budget == "5-10 Lakhs" %}selected{% endif %}>₹5–10 Lakhs</option>
+                                    <option value="10-15 Lakhs" {% if enquiry_data.budget == "10-15 Lakhs" %}selected{% endif %}>₹10–15 Lakhs</option>
+                                    <option value="15-25 Lakhs" {% if enquiry_data.budget == "15-25 Lakhs" %}selected{% endif %}>₹15–25 Lakhs</option>
+                                    <option value="Above 25 Lakhs" {% if enquiry_data.budget == "Above 25 Lakhs" %}selected{% endif %}>Above ₹25 Lakhs</option>
+                                    <option value="Not Decided" {% if enquiry_data.budget == "Not Decided" %}selected{% endif %}>Not Decided</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
                                 <label class="form-label">Project Value (₹)</label>
                                 <input type="number" min="0" step="0.01" name="project_value"
                                        id="projectValue" class="form-control"
                                        value="{{ project.project_value|default_if_none:'0' }}" required>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Project Profit (₹)</label>
                                 <input type="number" min="0" step="0.01" name="project_profit"
                                        class="form-control"
@@ -1652,8 +1635,21 @@ textarea.form-control {
                             </div>
                             <span class="badge bg-primary-subtle text-primary">Project-wise</span>
                         </div> -->
-                        <div class="table-responsive">
-                            <table class="table table-sm table-bordered align-middle" id="paymentScheduleTable">
+                        <button type="button" class="stage-history-open-btn mb-3" data-bs-toggle="modal" data-bs-target="#paymentDetailsModal">
+                            <i class="bi bi-wallet2"></i>
+                            <span>View / Update Payment Details</span>
+                            <i class="bi bi-chevron-right ms-auto"></i>
+                        </button>
+                        <div class="modal fade stage-history-modal" id="paymentDetailsModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-xl">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="bi bi-wallet2 me-2"></i>Payment Details</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="payment-table-wrap">
+                                            <table class="table table-sm table-bordered align-middle" id="paymentScheduleTable">
                                 <thead class="table-light">
                                     <tr>
                                         <th>#</th><th>Milestone / Stage</th><th style="width:100px">%</th>
@@ -1701,7 +1697,14 @@ textarea.form-control {
                                         <th colspan="5" id="paymentBalanceLabel">Balance: ₹0.00</th>
                                     </tr>
                                 </tfoot>
-                            </table>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Done</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <!-- <small class="text-muted">Payment remarks are optional; add them in the milestone record if needed.</small> -->
                     </div>
@@ -1728,15 +1731,42 @@ textarea.form-control {
 
                             </div>
 
-                            <button type="button" class="btn btn-primary btn-sm" id="addRoomBtn">
-
-                                <i class="bi bi-plus-lg me-1"></i> Add Room
-
-                            </button>
+                            <div class="room-add-controls">
+                                <select class="form-select form-select-sm" id="newRoomTypeSelect" aria-label="Select room to add">
+                                    <option value="">Select room name</option>
+                                    <option value="Living Room">Living Room</option>
+                                    <option value="Master Bedroom">Master Bedroom</option>
+                                    <option value="Bedroom">Bedroom</option>
+                                    <option value="Guest Bedroom">Guest Bedroom</option>
+                                    <option value="Kids Bedroom">Kids Bedroom</option>
+                                    <option value="Kitchen">Kitchen</option>
+                                    <option value="Dining Room">Dining Room</option>
+                                    <option value="Pooja Room">Pooja Room</option>
+                                    <option value="Bathroom">Bathroom</option>
+                                    <option value="Balcony">Balcony</option>
+                                    <option value="Utility Room">Utility Room</option>
+                                    <option value="Study Room">Study Room</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <button type="button" class="btn btn-primary btn-sm" id="addRoomBtn" disabled>
+                                    <i class="bi bi-plus-lg me-1"></i> Add Room
+                                </button>
+                            </div>
 
                         </div>
 
-                        <div id="roomsContainer">
+                        <div class="room-work-layout" id="roomWorkLayout">
+  <aside class="room-picker">
+    <div class="room-picker-title">Rooms <span class="text-muted" id="roomCount"></span></div>
+    <div class="room-picker-list" id="roomPickerList"></div>
+  </aside>
+  <section class="room-work-panel" id="roomWorkPanel">
+    <div class="room-work-panel-head"><div><h5 id="selectedRoomName">Select a room</h5><p id="selectedRoomSub">Choose a room from the list to view its works.</p><div class="room-meta-strip" id="selectedRoomMeta"></div></div><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-primary btn-sm" id="panelAddWorkBtn"><i class="bi bi-plus-lg me-1"></i>Add Work</button></div></div>
+    <div class="room-work-panel-body"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h6 class="fw-bold mb-0">Works in this Room <span class="text-muted" id="selectedWorkCount"></span></h6></div><div id="roomWorkTableHost"></div></div>
+  </section>
+</div>
+<div id="roomsContainer" class="room-hidden-source">
 
                             {% for room in rooms %}
 
@@ -1814,7 +1844,7 @@ textarea.form-control {
     <input type="number" class="form-control room-total-sqft" data-field="area_sqft" value="{{ room.area_sqft|default_if_none:'0' }}" min="0" step="0.01" readonly>
 </div>
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
 
                                             <label class="form-label">Floor</label>
 
@@ -1822,7 +1852,7 @@ textarea.form-control {
 
                                         </div>
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
 
                                             <label class="form-label">Description</label>
 
@@ -1917,11 +1947,11 @@ textarea.form-control {
 
                                                 <div class="col-lg-1 col-md-4">
     <label class="form-label">Height (H)</label>
-    <input type="number" class="form-control dimension-input" data-field="height" min="0" step="0.01" placeholder="H">
+    <input type="number" class="form-control dimension-input" data-field="height" value="{{ work.height|default_if_none:'' }}" min="0" step="0.01" placeholder="H">
 </div>
 <div class="col-lg-1 col-md-4">
     <label class="form-label">Width (W)</label>
-    <input type="number" class="form-control dimension-input" data-field="width" min="0" step="0.01" placeholder="W">
+    <input type="number" class="form-control dimension-input" data-field="width" value="{{ work.width|default_if_none:'' }}" min="0" step="0.01" placeholder="W">
 </div>
 <div class="col-lg-2 col-md-4">
     <label class="form-label">Total Sq.ft</label>
@@ -1960,7 +1990,7 @@ textarea.form-control {
 
                                                 </div>
 
-                                                <div class="col-md-6">
+                                                <div class="col-md-4">
 
                                                     <label class="form-label">Work Description</label>
 
@@ -1968,7 +1998,7 @@ textarea.form-control {
 
                                                 </div>
 
-                                                <div class="col-md-6">
+                                                <div class="col-md-4">
 
                                                     <label class="form-label">Remarks</label>
 
@@ -2008,233 +2038,59 @@ textarea.form-control {
 
                     </div>
 
-                    <!-- 05 PROJECT STATUS & TIMELINE -->
-
-                    <div class="form-section status-timeline-section">
-
-                        <div class="section-heading">
-
-                            <i class="bi bi-kanban"></i>
-
-                            Project Status & Timeline
-
-                        </div>
-
-                        <div class="row g-3 status-timeline-grid">
-
-                            <!-- CURRENT PROJECT STAGE -->
-
-                            <div class="col-12 col-md-6">
-
-                                <label class="form-label">Current Project Stage</label>
-
-                                <select name="current_status" class="form-select" required>
-
-                                    {% for value, label in status_choices %}
-
-                                        <option value="{{ value }}"
-
-                                            {% if project.current_status == value %}selected{% endif %}>
-
-                                            {{ label }}
-
-                                        </option>
-
-                                    {% endfor %}
-
-                                </select>
-
-                            </div>
-
-                            <!-- PROJECT START DATE -->
-
-                            <div class="col-12 col-md-6">
-
-                                <label class="form-label">Project Start Date</label>
-
-                                <input
-
-                                    type="date"
-
-                                    name="project_start_date"
-
-                                    class="form-control"
-
-                                    value="{{ project.project_start_date|date:'Y-m-d' }}"
-
-                                >
-
-                            </div>
-
-                            <!-- TARGET HANDOVER DATE -->
-
-                            <div class="col-12 col-md-6">
-
-                                <label class="form-label">Target Handover Date</label>
-
-                                <input
-
-                                    type="date"
-
-                                    name="target_handover_date"
-
-                                    class="form-control"
-
-                                    value="{{ project.target_handover_date|date:'Y-m-d' }}"
-
-                                >
-
-                            </div>
-
-                            <!-- ACTUAL HANDOVER DATE -->
-
-                            <div class="col-12 col-md-6">
-
-                                <label class="form-label">Actual Handover Date</label>
-
-                                <input
-
-                                    type="date"
-
-                                    name="actual_handover_date"
-
-                                    class="form-control"
-
-                                    value="{{ project.actual_handover_date|date:'Y-m-d' }}"
-
-                                >
-
-                            </div>
-
-                        </div>
-
-                    </div>
+                    <!-- Project status and timeline fields are shown near Project Code above. -->
 
                     <hr class="section-divider">
 
-                    <!-- PROJECT STAGE HISTORY -->
-
                     <hr class="section-divider">
 
-                    <div class="form-section">
-
-                        <div class="section-heading">
-
+                    <!-- PROJECT STAGE HISTORY: compact modal trigger -->
+                    <div class="form-section stage-history-trigger-row">
+                        <button type="button" class="stage-history-open-btn" data-bs-toggle="modal" data-bs-target="#stageHistoryModal">
                             <i class="bi bi-clock-history"></i>
+                            <span>View Project Status History</span>
+                            <span class="stage-history-count">{{ stage_history|length }}</span>
+                            <i class="bi bi-chevron-right ms-auto"></i>
+                        </button>
+                    </div>
 
-                            Project Stage History
-
-                        </div>
-
-                        <div class="stage-history-list">
-
-                            {% for history in stage_history %}
-
-                            <div class="stage-history-item d-flex align-items-start gap-3 mb-3">
-
-                                <div class="stage-history-icon">
-
-                                    <i class="bi bi-check-lg"></i>
-
-                                </div>
-
-                                <div class="flex-grow-1">
-
-                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-                                        <strong>{{ history.get_stage_display }}</strong>
-
-                                        <small class="text-muted">{{ history.changed_at|date:"d M Y, h:i A" }}</small>
-
+                    <div class="modal fade stage-history-modal" id="stageHistoryModal" tabindex="-1" aria-labelledby="stageHistoryModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <div>
+                                        <h5 class="modal-title" id="stageHistoryModalLabel"><i class="bi bi-clock-history me-2"></i>Status History</h5>
+                                        <small class="text-muted">Project {{ project.project_code }}</small>
                                     </div>
-
-                                    <small class="text-muted">
-
-                                        Changed by:
-
-                                        {% if history.changed_by %}{{ history.changed_by.username }}{% else %}System / Not recorded{% endif %}
-
-                                    </small>
-
-                                    {% if history.remarks %}<p class="small mb-0 mt-1">{{ history.remarks }}</p>{% endif %}
-
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
-
+                                <div class="modal-body">
+                                    <div class="stage-history-list">
+                                        {% for history in stage_history %}
+                                        <div class="stage-history-item d-flex align-items-start gap-3 mb-3">
+                                            <div class="stage-history-icon"><i class="bi bi-check-lg"></i></div>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                    <strong>{{ history.get_stage_display }}</strong>
+                                                    <small class="text-muted">{{ history.changed_at|date:"d M Y, h:i A" }}</small>
+                                                </div>
+                                                <small class="text-muted">Changed by: {% if history.changed_by %}{{ history.changed_by.username }}{% else %}System / Not recorded{% endif %}</small>
+                                                {% if history.remarks %}<p class="small mb-0 mt-1">{{ history.remarks }}</p>{% endif %}
+                                            </div>
+                                        </div>
+                                        {% empty %}
+                                        <div class="text-center text-muted border rounded p-3">
+                                            <i class="bi bi-clock-history fs-4"></i>
+                                            <p class="small mb-0 mt-2">No stage history available.</p>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
                             </div>
-
-                            {% empty %}
-
-                            <div class="text-center text-muted border rounded p-4">
-
-                                <i class="bi bi-clock-history fs-3"></i>
-
-                                <p class="small mb-0 mt-2">No stage history available.</p>
-
-                            </div>
-
-                            {% endfor %}
-
                         </div>
-
                     </div>
 
-                    <!-- 07 MAP COORDINATES -->
-
-                    <div class="form-section">
-
-                        <div class="section-heading">
-
-                            <i class="bi bi-geo-alt"></i>
-
-                            Map Coordinates
-
-                        </div>
-
-                        <div class="row g-2">
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Latitude</label>
-
-                                <input type="number"
-
-                                       name="latitude"
-
-                                       class="form-control"
-
-                                       step="any"
-
-                                       min="-90"
-
-                                       max="90"
-
-                                       value="{{ project.latitude|default_if_none:'' }}">
-
-                            </div>
-
-                            <div class="col-md-6">
-
-                                <label class="form-label">Longitude</label>
-
-                                <input type="number"
-
-                                       name="longitude"
-
-                                       class="form-control"
-
-                                       step="any"
-
-                                       min="-180"
-
-                                       max="180"
-
-                                       value="{{ project.longitude|default_if_none:'' }}">
-
-                            </div>
-
-                        </div>
-
-                    </div>
+                    <hr class="section-divider">
 
                     <!-- FORM ACTIONS -->
 
@@ -2265,6 +2121,30 @@ textarea.form-control {
     </main>
 
 </div>
+
+
+
+<style>
+.work-edit-header{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.work-edit-header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+
+.work-status-header{width:170px;min-width:140px;}
+/* Work status color coding */
+.work-status-header.status-not-started{color:#9a3412;background-color:#fff1e8;border-color:#fdba74;}
+.work-status-header.status-in-progress{color:#1d4ed8;background-color:#eff6ff;border-color:#93c5fd;}
+.work-status-header.status-completed{color:#166534;background-color:#ecfdf3;border-color:#86efac;}
+.room-work-table .work-status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;}
+.room-work-table .work-status-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;}
+.room-work-table .work-status-badge.status-not-started{color:#9a3412;background:#fff1e8;}
+.room-work-table .work-status-badge.status-in-progress{color:#1d4ed8;background:#eff6ff;}
+.room-work-table .work-status-badge.status-completed{color:#166534;background:#ecfdf3;}
+
+#workEditFields .form-label{font-weight:600;margin-bottom:6px;}
+#workEditFields .form-control,#workEditFields .form-select{min-height:42px;}
+#workEditFields [data-edit-field="area_sqft"]{background:#f5f6fa;}
+@media(max-width:576px){.work-edit-header{align-items:flex-start;}.work-edit-header-actions{gap:8px;}.work-status-header{width:125px;min-width:0;}}
+</style>
+<div class="modal fade work-edit-modal" id="workEditModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><div class="modal-header work-edit-header"><div class="work-edit-heading"><h5 class="modal-title" id="workEditTitle">Edit Work</h5><small class="text-muted">Update work details and dimensions.</small></div><div class="work-edit-header-actions"><select class="form-select work-status-header" id="workEditStatus" aria-label="Work status"></select><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div></div><div class="modal-body"><div class="row g-3" id="workEditFields"></div></div><div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="saveWorkEditBtn"><i class="bi bi-check2 me-1"></i>Update Work</button></div></div></div></div>
 
 <!-- ROOM & WORK TEMPLATES -->
 
@@ -2625,16 +2505,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    const newRoomTypeSelect = document.getElementById("newRoomTypeSelect");
+
+    if (newRoomTypeSelect) {
+        newRoomTypeSelect.addEventListener("change", function () {
+            addRoomBtn.disabled = !this.value;
+        });
+    }
+
     addRoomBtn.addEventListener("click", function () {
+        const selectedRoomName = newRoomTypeSelect?.value || "";
+
+        // A room must be selected from the dropdown before creating it.
+        if (!selectedRoomName) {
+            alert("Please select a room name from the dropdown.");
+            return;
+        }
 
         const emptyMessage = document.getElementById("emptyRoomsMessage");
-
         if (emptyMessage) emptyMessage.remove();
 
-        roomsContainer.appendChild(roomTemplate.content.cloneNode(true));
+        const fragment = roomTemplate.content.cloneNode(true);
+        const newRoomCard = fragment.querySelector(".room-card");
+        const roomNameInput = newRoomCard?.querySelector('[data-field="room_name"]');
+        const roomTypeSelect = newRoomCard?.querySelector('[data-field="room_type"]');
 
+        if (roomNameInput) roomNameInput.value = selectedRoomName;
+        if (roomTypeSelect) roomTypeSelect.value = selectedRoomName;
+
+        roomsContainer.appendChild(fragment);
+        newRoomTypeSelect.value = "";
+        addRoomBtn.disabled = true;
         updateRoomNumbers();
-
     });
 
     roomsContainer.addEventListener("click", function (event) {
@@ -2829,7 +2731,253 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </script>
 
+
+<script>
+window.addEventListener('load', function(){
+ const source=document.getElementById('roomsContainer'), picker=document.getElementById('roomPickerList'), tableHost=document.getElementById('roomWorkTableHost');
+ if(!source||!picker||!tableHost) return;
+ let activeRoom=null, activeWork=null;
+ const workModal=new bootstrap.Modal(document.getElementById('workEditModal'));
+ const val=(el,f)=>el?.querySelector('[data-field="'+f+'"]')?.value||'';
+ const roomCards=()=>[...source.querySelectorAll('.room-card')];
+ activeRoom=roomCards()[0]||null;
+ function fieldLabel(f){return ({work_name:'Work Description',height:'Height (ft)',width:'Width / Length (ft)',area_sqft:'Sq.Ft',status:'Status',start_date:'Start Date',completed_date:'Completed Date',work_description:'Description',remarks:'Notes'})[f]||f;}
+ function displayName(v){return (v||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())||'Untitled Work';}
+ function statusClass(v){const s=(v||'not_started').toLowerCase().replaceAll(' ','_');return s==='completed'?'status-completed':s==='in_progress'?'status-in-progress':'status-not-started';}
+ function statusDot(v){const c=statusClass(v);return c==='status-completed'?'🟢 ':c==='status-in-progress'?'🔵 ':'🟠 ';}
+ function colorStatusSelect(sel){if(!sel)return;sel.classList.remove('status-not-started','status-in-progress','status-completed');sel.classList.add(statusClass(sel.value));}
+ function workRows(room){return [...room.querySelectorAll('.work-row')];}
+ function renderPicker(){picker.innerHTML='';const cards=roomCards();document.getElementById('roomCount').textContent='('+cards.length+')';cards.forEach((room,i)=>{const name=val(room,'room_name')||'New Room';const b=document.createElement('button');b.type='button';b.className='room-picker-item'+(room===activeRoom?' active':'');b.innerHTML='<span class="room-icon"><i class="bi bi-door-open"></i></span><span><span class="room-label"></span><small>'+workRows(room).length+' Works</small></span><i class="bi bi-chevron-right"></i>';b.querySelector('.room-label').textContent=name;b.addEventListener('click',()=>{activeRoom=room;renderAll()});picker.appendChild(b)});}
+ function renderRoom(){if(!activeRoom||!source.contains(activeRoom)){activeRoom=roomCards()[0]||null}if(!activeRoom){document.getElementById('selectedRoomName').textContent='No rooms yet';document.getElementById('selectedRoomSub').textContent='Use Add Room to create a room.';document.getElementById('selectedRoomMeta').innerHTML='';tableHost.innerHTML='<div class="room-work-empty">No room selected.</div>';return}
+ const name=val(activeRoom,'room_name')||'New Room',type=val(activeRoom,'room_type'),floor=val(activeRoom,'floor'),sq=val(activeRoom,'area_sqft');
+ document.getElementById('selectedRoomName').textContent=name;document.getElementById('selectedRoomSub').textContent=val(activeRoom,'description')||'Room details and work list';document.getElementById('selectedRoomMeta').innerHTML='<span><i class="bi bi-building"></i>'+escapeText(type||'Room')+'</span><span><i class="bi bi-layers"></i>'+escapeText(floor||'Floor not set')+'</span><span><i class="bi bi-rulers"></i>'+escapeText(sq||'0')+' Sq.ft</span>';
+ const rows=workRows(activeRoom);document.getElementById('selectedWorkCount').textContent='('+rows.length+')';
+ if(!rows.length){tableHost.innerHTML='<div class="room-work-empty"><i class="bi bi-tools fs-4 d-block mb-2"></i>No works added to this room yet.</div>';return}
+ const table=document.createElement('table');table.className='room-work-table';table.innerHTML='<thead><tr><th>#</th><th>Work</th><th>H (ft)</th><th>W (ft)</th><th>Sq.ft</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody>';const body=table.querySelector('tbody');
+ rows.forEach((row,i)=>{const tr=document.createElement('tr');const status=val(row,'status').replaceAll('_',' ');tr.innerHTML='<td>'+(i+1)+'</td><td class="fw-semibold"></td><td></td><td></td><td></td><td><span class="work-status-badge"></span></td><td><button type="button" class="work-edit-btn" title="Edit work"><i class="bi bi-pencil"></i></button> <button type="button" class="work-delete-btn" title="Delete work"><i class="bi bi-trash3"></i></button></td>';tr.children[1].textContent=displayName(val(row,'work_name'));tr.children[2].textContent=val(row,'height')||'—';tr.children[3].textContent=val(row,'width')||'—';tr.children[4].textContent=val(row,'area_sqft')||'0';const statusBadge=tr.querySelector('.work-status-badge');statusBadge.textContent=displayName(status||'Not Started');statusBadge.classList.add(statusClass(val(row,'status')));tr.querySelector('.work-edit-btn').addEventListener('click',()=>openWorkEditor(row));tr.querySelector('.work-delete-btn').addEventListener('click',()=>{if(confirm('Delete this work?')){row.remove();activeRoom.querySelector('.add-work-btn')?.dispatchEvent(new Event('click',{bubbles:true}));const newRow=activeRoom.querySelector('.work-row:last-child');if(newRow&&!(val(newRow,'work_name')))newRow.remove();renderAll()}});body.appendChild(tr)});tableHost.innerHTML='';const wrap=document.createElement('div');wrap.className='room-work-table-wrap';wrap.appendChild(table);tableHost.appendChild(wrap);
+ }
+ function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function renderAll(){renderPicker();renderRoom();}
+ function makeField(parent,sourceRow,f){const src=sourceRow.querySelector('[data-field="'+f+'"]');if(!src)return;const col=document.createElement('div');col.className=(f==='work_description'||f==='remarks')?'col-12':'col-md-6';const label=document.createElement('label');label.className='form-label';label.textContent=fieldLabel(f);let input;if(src.tagName==='SELECT'){input=document.createElement('select');input.className='form-select';[...src.options].forEach(o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=o.textContent;input.appendChild(opt)});}else if(src.tagName==='TEXTAREA'){input=document.createElement('textarea');input.className='form-control';input.rows=3;}else{input=document.createElement('input');input.type=src.type==='number'?'number':src.type==='date'?'date':'text';input.className='form-control';if(input.type==='number'){input.min='0';input.step='0.01'}}input.dataset.editField=f;input.value=src.value;if(f==='area_sqft'){input.readOnly=true;input.title='Automatically calculated from Height × Width / Length';}col.append(label,input);parent.appendChild(col);}
+ function openWorkEditor(row){activeWork=row;const name=displayName(val(row,'work_name'));document.getElementById('workEditTitle').textContent='Edit Work – '+name;const fields=document.getElementById('workEditFields');fields.innerHTML='';const statusSource=row.querySelector('[data-field="status"]'),statusSelect=document.getElementById('workEditStatus');statusSelect.innerHTML='';if(statusSource){[...statusSource.options].forEach(o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=statusDot(o.value)+o.textContent;statusSelect.appendChild(opt)});statusSelect.value=statusSource.value;}statusSelect.dataset.editField='status';colorStatusSelect(statusSelect);statusSelect.onchange=()=>colorStatusSelect(statusSelect);['work_name','area_sqft','height','width','start_date','completed_date','work_description','remarks'].forEach(f=>makeField(fields,row,f));const height=fields.querySelector('[data-edit-field="height"]'),width=fields.querySelector('[data-edit-field="width"]'),area=fields.querySelector('[data-edit-field="area_sqft"]');const calc=()=>{if(height&&width&&area){const h=parseFloat(height.value)||0,w=parseFloat(width.value)||0;area.value=(h*w).toFixed(2).replace(/\.00$/,'');}};height?.addEventListener('input',calc);width?.addEventListener('input',calc);workModal.show();}
+ document.getElementById('saveWorkEditBtn').addEventListener('click',()=>{if(!activeWork)return;document.querySelectorAll('#workEditFields [data-edit-field], #workEditStatus[data-edit-field]').forEach(input=>{const target=activeWork.querySelector('[data-field="'+input.dataset.editField+'"]');if(target){target.value=input.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))}});workModal.hide();renderAll()});
+ document.getElementById('panelAddWorkBtn').addEventListener('click',()=>{if(!activeRoom)return;activeRoom.querySelector('.add-work-btn')?.click();const row=workRows(activeRoom).at(-1);if(row)openWorkEditor(row);renderAll()});
+ const addRoom=document.getElementById('addRoomBtn');if(addRoom)addRoom.addEventListener('click',()=>setTimeout(()=>{activeRoom=roomCards().at(-1)||null;if(activeRoom)activeRoom.classList.add('room-hidden-source');renderAll()},0));
+ source.addEventListener('click',e=>{if(e.target.closest('.delete-room-btn'))setTimeout(()=>{if(!source.contains(activeRoom))activeRoom=roomCards()[0]||null;renderAll()},0);if(e.target.closest('.add-work-btn'))setTimeout(renderAll,0);if(e.target.closest('.delete-work-btn'))setTimeout(renderAll,0)});
+ source.addEventListener('input',e=>{if(e.target.matches('[data-field="room_name"],[data-field="room_type"],[data-field="floor"],[data-field="description"]'))renderAll()});
+ // Preserve original input controls for the existing rooms_json serializer while displaying the new interface.
+ roomCards().forEach(room=>{room.classList.add('room-hidden-source');});
+ activeRoom=roomCards()[0]||null;
+ renderAll();
+});
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<style>
+/* Compact welcome-inspired Edit Work modal */
+.work-edit-modal .modal-dialog{
+    width: min(680px, calc(100% - 28px));
+    max-width: 680px;
+}
+.work-edit-modal .modal-content{
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:26px;
+    background:linear-gradient(180deg,#a77bf3 0%,#d8c5fb 24%,#f4edff 43%,#fff 68%);
+    box-shadow:0 24px 70px rgba(31,25,48,.28);
+}
+.work-edit-modal .modal-header{
+    min-height:100px;
+    padding:24px 26px 18px;
+    align-items:flex-start;
+    border-bottom:1px solid rgba(120,91,180,.18);
+    background:transparent;
+}
+.work-edit-modal .work-edit-heading{min-width:0;}
+.work-edit-modal .modal-title{
+    color:#29263b;
+    font-size:20px;
+    font-weight:750;
+    letter-spacing:-.3px;
+}
+.work-edit-modal .work-edit-heading small{
+    display:block;
+    margin-top:5px;
+    color:#5f5874!important;
+    font-size:12px;
+}
+.work-edit-modal .work-edit-header-actions{gap:10px;}
+.work-edit-modal .work-status-header{
+    width:150px;
+    min-width:125px;
+    border:1px solid rgba(111,76,178,.25);
+    border-radius:12px;
+    background:rgba(255,255,255,.92);
+    font-size:13px;
+}
+.work-edit-modal .btn-close{
+    margin:2px 0 0 4px;
+    padding:9px;
+    border-radius:50%;
+    background-color:rgba(255,255,255,.55);
+}
+.work-edit-modal .modal-body{padding:20px 26px 24px;background:transparent;}
+.work-edit-modal .modal-footer{
+    padding:14px 26px 22px;
+    border-top:1px solid #eee8f8;
+    background:rgba(255,255,255,.82);
+}
+.work-edit-modal .modal-footer .btn{
+    min-height:40px;
+    border-radius:12px;
+    padding:8px 18px;
+    font-size:13px;
+    font-weight:600;
+}
+.work-edit-modal #workEditFields{--bs-gutter-y:12px;}
+.work-edit-modal #workEditFields .form-label{
+    color:#454052;
+    font-size:12px;
+    font-weight:650;
+    margin-bottom:5px;
+}
+.work-edit-modal #workEditFields .form-control,
+.work-edit-modal #workEditFields .form-select{
+    min-height:39px;
+    border:1px solid #e3dced;
+    border-radius:11px;
+    background-color:rgba(255,255,255,.96);
+    box-shadow:none;
+    font-size:13px;
+}
+.work-edit-modal #workEditFields .form-control:focus,
+.work-edit-modal #workEditFields .form-select:focus{
+    border-color:#a77bf3;
+    box-shadow:0 0 0 3px rgba(167,123,243,.15);
+}
+.work-edit-modal #workEditFields [data-edit-field="area_sqft"]{
+    background:#f6f2fc;
+}
+@media(max-width:576px){
+    .work-edit-modal .modal-dialog{width:calc(100% - 20px);margin:10px auto;}
+    .work-edit-modal .modal-content{border-radius:20px;}
+    .work-edit-modal .modal-header{min-height:0;padding:18px 16px 14px;gap:8px;}
+    .work-edit-modal .modal-title{font-size:17px;}
+    .work-edit-modal .work-edit-header-actions{gap:6px;}
+    .work-edit-modal .work-status-header{width:112px;min-width:0;font-size:12px;}
+    .work-edit-modal .modal-body{padding:16px;}
+    .work-edit-modal .modal-footer{padding:12px 16px 16px;}
+}
+
+
+/* Room list: fixed height with its own vertical scroll; works table stays below details */
+.room-picker{
+    height: 320px;
+    max-height: 320px;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+}
+.room-picker-title{flex:0 0 auto;}
+.room-picker-list{
+    flex:1 1 auto;
+    min-height:0;
+    max-height:310px !important;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:0 4px 4px 0;
+    scrollbar-width:thin;
+    scrollbar-color:#b9a0f6 #f5f1ff;
+}
+.room-picker-list::-webkit-scrollbar{width:7px}
+.room-picker-list::-webkit-scrollbar-track{background:#f5f1ff;border-radius:8px}
+.room-picker-list::-webkit-scrollbar-thumb{background:#b9a0f6;border-radius:8px}
+
+/* Replace default blue buttons with the modal's lavender/purple theme */
+#addRoomBtn,
+#panelAddWorkBtn,
+#saveWorkEditBtn,
+.room-work-panel .btn-primary,
+.work-edit-modal .btn-primary{
+    color:#fff !important;
+    border:1px solid #8b5cf6 !important;
+    background:linear-gradient(135deg,#a78bfa 0%,#8b5cf6 55%,#7c3aed 100%) !important;
+    box-shadow:0 5px 14px rgba(124,58,237,.18);
+}
+#addRoomBtn:hover,
+#panelAddWorkBtn:hover,
+#saveWorkEditBtn:hover,
+.room-work-panel .btn-primary:hover,
+.work-edit-modal .btn-primary:hover{
+    background:linear-gradient(135deg,#9675f5 0%,#7c3aed 100%) !important;
+    border-color:#7c3aed !important;
+    transform:translateY(-1px);
+}
+#addRoomBtn:disabled{opacity:.55;box-shadow:none;transform:none}
+.room-work-panel .btn-primary:focus-visible,
+.work-edit-modal .btn-primary:focus-visible,
+#addRoomBtn:focus-visible{outline:3px solid rgba(167,139,250,.3);outline-offset:2px}
+@media(max-width:800px){
+    .room-picker{height:auto;max-height:320px;}
+    .room-picker-list{max-height:240px;}
+}
+
+/* Equal-height room and work panels with independent scrolling */
+.room-work-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    height: min(620px, calc(100vh - 260px));
+    min-height: 360px;
+}
+.room-picker,
+.room-work-panel {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    box-sizing: border-box;
+}
+.room-picker {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.room-picker-list {
+    min-height: 0;
+}
+.room-work-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.room-work-panel-head {
+    flex: 0 0 auto;
+}
+.room-work-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+@media (max-width: 800px) {
+    .room-work-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 0;
+    }
+    .room-picker {
+        height: 260px;
+        max-height: 260px;
+    }
+    .room-work-panel {
+        height: 560px;
+        max-height: 560px;
+    }
+}
+
+</style>
 
 </body>
 </html>

@@ -22,6 +22,17 @@ from django.db.models import Sum
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
+from io import BytesIO
+
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
 
 
 
@@ -1444,7 +1455,31 @@ def edit_project(request, project_id):
                 if not isinstance(rooms_data, list):
                     raise ValueError("Invalid room data.")
 
+                # Load the quotation JSON so edit_project updates both
+                # RoomWork fields and the quotation item rows.
+                quotation_obj = (
+                    ProjectDetail.objects
+                    .filter(project=project, detail_type="quotation")
+                    .order_by("-created_at")
+                    .first()
+                )
+                quotation_data = (
+                    quotation_obj.detail_data.copy()
+                    if quotation_obj and quotation_obj.detail_data
+                    else {}
+                )
+                quotation_items = quotation_data.get("items", [])
+                if not isinstance(quotation_items, list):
+                    quotation_items = []
+
+                # Map existing quotation rows by their RoomWork ID.
+                quotation_by_work_id = {}
+                for quote_item in quotation_items:
+                    if isinstance(quote_item, dict) and quote_item.get("work_id") not in (None, "", "null", "undefined"):
+                        quotation_by_work_id[str(quote_item["work_id"])] = quote_item
+
                 submitted_room_ids = set()
+                submitted_work_ids = set()
 
                 for room_data in rooms_data:
 
@@ -1633,9 +1668,28 @@ def edit_project(request, project_id):
 
                         work.save()
 
-                        submitted_work_ids.add(
-                            str(work.work_id)
-                        )
+                        work_id_key = str(work.work_id)
+                        submitted_work_ids.add(work_id_key)
+
+                        # Keep the matching quotation row synchronized.
+                        quote_item = quotation_by_work_id.get(work_id_key)
+                        if quote_item is None:
+                            quote_item = {"work_id": work.work_id}
+                            quotation_items.append(quote_item)
+                            quotation_by_work_id[work_id_key] = quote_item
+
+                        work_amount = (
+                            work_sqft * rate_per_sqft
+                        ).quantize(Decimal("1"))
+
+                        quote_item.update({
+                            "work_id": work.work_id,
+                            "room_name": room.room_name,
+                            "work_name": work.work_name,
+                            "sqft": str(work_sqft),
+                            "rate": str(rate_per_sqft.quantize(Decimal("1"))),
+                            "amount": str(work_amount),
+                        })
 
                         # Room totals
                         room_total_sqft += work_sqft
@@ -1662,9 +1716,52 @@ def edit_project(request, project_id):
                     room_id__in=submitted_room_ids
                 ).delete()
 
+                # Remove quotation rows only for work rows removed in this edit.
+                # Preserve manually entered quotation rows that have no work_id.
+                quotation_items = [
+                    item for item in quotation_items
+                    if not isinstance(item, dict)
+                    or item.get("work_id") in (None, "", "null", "undefined")
+                    or str(item.get("work_id")) in submitted_work_ids
+                ]
+
+                subtotal = sum(
+                    (Decimal(str(item.get("amount") or "0"))
+                     for item in quotation_items if isinstance(item, dict)),
+                    Decimal("0")
+                ).quantize(Decimal("1"))
+
+                discount = Decimal(str(quotation_data.get("discount") or "0")).quantize(Decimal("1"))
+                transport = Decimal(str(quotation_data.get("transport") or "0")).quantize(Decimal("1"))
+                gst_percentage = Decimal(str(quotation_data.get("gst") or "18"))
+                taxable_amount = max(subtotal - discount + transport, Decimal("0"))
+                tax_amount = (taxable_amount * gst_percentage / Decimal("100")).quantize(Decimal("1"))
+                grand_total = taxable_amount + tax_amount
+
+                quotation_data.update({
+                    "items": quotation_items,
+                    "subtotal": str(subtotal),
+                    "discount": str(discount),
+                    "transport": str(transport),
+                    "gst": str(gst_percentage),
+                    "tax_amount": str(tax_amount),
+                    "grand_total": str(grand_total),
+                })
+
+                if quotation_obj:
+                    quotation_obj.detail_data = quotation_data
+                    quotation_obj.save(update_fields=["detail_data", "updated_at"])
+                elif quotation_items:
+                    ProjectDetail.objects.create(
+                        project=project,
+                        detail_type="quotation",
+                        detail_data=quotation_data,
+                        created_by=request.user
+                    )
+
             messages.success(
                 request,
-                "Project and payment schedule updated successfully!"
+                "Project, work sqft and quotation updated successfully!"
             )
 
             return redirect(
@@ -1734,6 +1831,8 @@ def edit_project(request, project_id):
         "owner/edit_project.html",
         context
     )
+
+
 
 
 @login_required
@@ -2053,196 +2152,207 @@ def project_update(request, project_id):
                     )
 
                 # =====================================
-                # 08. SAVE EDITABLE QUOTATION
+                # 08. SAVE QUOTATION + PROJECT ROOM/WORK ROWS
                 # =====================================
 
-                quotation_json = request.POST.get(
-                    "quotation_json",
-                    ""
-                ).strip()
+                quotation_json = request.POST.get("quotation_json", "").strip()
 
                 if quotation_json:
+                    quotation_payload = json.loads(quotation_json)
+                    if not isinstance(quotation_payload, dict):
+                        raise ValueError("Invalid quotation data format.")
 
-                    quotation_rows = json.loads(
-                        quotation_json
-                    )
-
-                    if not isinstance(quotation_rows, list):
-
-                        raise ValueError(
-                            "Invalid quotation data."
-                        )
+                    quotation_items = quotation_payload.get("items", [])
+                    if not isinstance(quotation_items, list):
+                        raise ValueError("Quotation items must be a list.")
 
                     cleaned_rows = []
+                    processed_work_ids = set()
 
-                    for row in quotation_rows:
-
-                        work_name = str(
-                            row.get("work_name", "")
-                        ).strip()
-
-                        if not work_name:
+                    for row in quotation_items:
+                        if not isinstance(row, dict):
                             continue
 
-                        sqft = Decimal(
-                            str(row.get("sqft") or "0")
-                        )
+                        room_name = str(row.get("room_name", "")).strip()
+                        work_name = str(row.get("work_name", "")).strip()
 
-                        rate = Decimal(
-                            str(row.get("rate") or "0")
-                        )
+                        # Ignore a completely blank row, but reject partially filled rows.
+                        if not room_name and not work_name:
+                            continue
+                        if not room_name:
+                            raise ValueError("Please enter a room name for every work.")
+                        if not work_name:
+                            raise ValueError(f"Please enter a work name for {room_name}.")
 
+                        sqft = Decimal(str(row.get("sqft") or "0"))
+                        rate = Decimal(str(row.get("rate") or "0"))
                         if sqft < 0 or rate < 0:
+                            raise ValueError("Quotation sqft and rate cannot be negative.")
 
-                            raise ValueError(
-                                "Quotation sqft and rate cannot be negative."
+                        raw_work_id = row.get("work_id")
+                        work = None
+                        if raw_work_id not in (None, "", "null", "undefined"):
+                            try:
+                                work_id = int(raw_work_id)
+                            except (TypeError, ValueError):
+                                raise ValueError("Invalid work row ID.")
+
+                            if work_id in processed_work_ids:
+                                raise ValueError("A work row was submitted more than once.")
+                            processed_work_ids.add(work_id)
+
+                            work = RoomWork.objects.filter(
+                                work_id=work_id,
+                                room__project=project
+                            ).select_related("room").first()
+
+                            if not work:
+                                raise ValueError(
+                                    "A selected work row does not belong to this project. Refresh and try again."
+                                )
+
+                        # Reuse the room with the same name in this project.
+                        room = ProjectRoom.objects.filter(
+                            project=project,
+                            room_name__iexact=room_name
+                        ).order_by("room_id").first()
+
+                        if work and room is None:
+                            # If the existing room contains only this work, rename it.
+                            current_room = work.room
+                            if current_room.works.count() == 1:
+                                current_room.room_name = room_name
+                                current_room.save(update_fields=["room_name", "updated_at"])
+                                room = current_room
+
+                        if room is None:
+                            room = ProjectRoom.objects.create(
+                                project=project,
+                                room_name=room_name
                             )
 
-                        amount = (
-                            sqft * rate
-                        ).quantize(Decimal("1"))
+                        if work:
+                            work.room = room
+                            work.work_name = work_name
+                            work.area_sqft = sqft
+                            work.rate_per_sqft = rate
+                            work.save(update_fields=[
+                                "room", "work_name", "area_sqft",
+                                "rate_per_sqft", "updated_at"
+                            ])
+                        else:
+                            # New quotation row becomes a real Project RoomWork row.
+                            work = RoomWork.objects.create(
+                                room=room,
+                                work_name=work_name,
+                                area_sqft=sqft,
+                                rate_per_sqft=rate
+                            )
 
+                        amount = (sqft * rate).quantize(Decimal("1"))
                         cleaned_rows.append({
-
-                            "work_id": row.get("work_id"),
-
-                            "room_name": str(
-                                row.get("room_name", "")
-                            ),
-
-                            "work_name": work_name,
-
+                            "work_id": work.work_id,
+                            "room_name": room.room_name,
+                            "work_name": work.work_name,
                             "sqft": str(sqft),
-
-                            "rate": str(
-                                rate.quantize(Decimal("1"))
-                            ),
-
+                            "rate": str(rate.quantize(Decimal("1"))),
                             "amount": str(amount),
-
                         })
 
-                    # =================================
-                    # QUOTATION CALCULATIONS
-                    # =================================
+                    # Delete ONLY the work rows whose delete buttons were clicked.
+                    # Do not infer deletion from rows missing in the quotation JSON;
+                    # that can accidentally remove every work in a room/project.
+                    raw_deleted_ids = request.POST.get("deleted_work_ids", "[]")
+                    try:
+                        deleted_ids = json.loads(raw_deleted_ids or "[]")
+                    except (TypeError, ValueError):
+                        raise ValueError("Invalid deleted work IDs.")
+
+                    if not isinstance(deleted_ids, list):
+                        raise ValueError("Deleted work IDs must be a list.")
+
+                    valid_deleted_ids = []
+                    for value in deleted_ids:
+                        try:
+                            valid_deleted_ids.append(int(value))
+                        except (TypeError, ValueError):
+                            raise ValueError("Invalid deleted work ID.")
+
+                    if valid_deleted_ids:
+                        RoomWork.objects.filter(
+                            work_id__in=valid_deleted_ids,
+                            room__project=project
+                        ).delete()
+
+                    # Keep each ProjectRoom total in sync with its RoomWork rows too.
+                    for project_room in ProjectRoom.objects.filter(project=project):
+                        room_sqft_total = sum(
+                            (Decimal(str(work.area_sqft or 0))
+                             for work in project_room.works.all()),
+                            Decimal("0.00")
+                        ).quantize(Decimal("0.01"))
+                        project_room.area_sqft = room_sqft_total
+                        project_room.save(update_fields=["area_sqft"])
 
                     subtotal = sum(
-                        (
-                            Decimal(row["amount"])
-                            for row in cleaned_rows
-                        ),
+                        (Decimal(item["amount"]) for item in cleaned_rows),
                         Decimal("0")
                     )
 
-                    discount = Decimal(
-                        str(
-                            request.POST.get(
-                                "quotation_discount"
-                            ) or "0"
-                        )
-                    ).quantize(Decimal("1"))
+                    discount = Decimal(str(
+                        quotation_payload.get(
+                            "discount",
+                            request.POST.get("quotation_discount") or "0"
+                        ) or "0"
+                    )).quantize(Decimal("1"))
+                    transport = Decimal(str(
+                        quotation_payload.get(
+                            "transport",
+                            request.POST.get("quotation_transport") or "0"
+                        ) or "0"
+                    )).quantize(Decimal("1"))
+                    gst_percentage = Decimal(str(
+                        quotation_payload.get(
+                            "gst",
+                            request.POST.get("quotation_gst") or "18"
+                        ) or "18"
+                    ))
 
-                    transport = Decimal(
-                        str(
-                            request.POST.get(
-                                "quotation_transport"
-                            ) or "0"
-                        )
-                    ).quantize(Decimal("1"))
-
-                    gst_percentage = Decimal(
-                        str(
-                            request.POST.get(
-                                "quotation_gst"
-                            ) or "18"
-                        )
-                    )
-
-                    if discount < 0 or transport < 0:
-
-                        raise ValueError(
-                            "Discount and transport cannot be negative."
-                        )
-
-                    if gst_percentage < 0:
-
-                        raise ValueError(
-                            "GST percentage cannot be negative."
-                        )
+                    if discount < 0 or transport < 0 or gst_percentage < 0:
+                        raise ValueError("Discount, transport and GST cannot be negative.")
 
                     taxable_amount = max(
                         subtotal - discount + transport,
                         Decimal("0")
                     )
-
                     gst_amount = (
-                        taxable_amount
-                        * gst_percentage
-                        / Decimal("100")
+                        taxable_amount * gst_percentage / Decimal("100")
                     ).quantize(Decimal("1"))
-
-                    grand_total = (
-                        taxable_amount + gst_amount
-                    )
-
-                    # =================================
-                    # QUOTATION JSON
-                    # =================================
+                    grand_total = taxable_amount + gst_amount
 
                     quotation_data = {
-
                         "items": cleaned_rows,
-
                         "subtotal": str(subtotal),
-
                         "discount": str(discount),
-
-                        "extra_transport": str(transport),
-
-                        "gst_percentage": str(
-                            gst_percentage
-                        ),
-
-                        "gst_amount": str(gst_amount),
-
-                        "total_quotation": str(
-                            grand_total
-                        ),
-
-                        "remarks": request.POST.get(
-                            "quotation_remarks",
-                            ""
-                        ),
-
+                        "transport": str(transport),
+                        "gst": str(gst_percentage),
+                        "tax_amount": str(gst_amount),
+                        "grand_total": str(grand_total),
+                        "notes": str(quotation_payload.get(
+                            "notes",
+                            request.POST.get("quotation_remarks", "")
+                        ) or "").strip(),
                     }
 
-                    # =================================
-                    # CREATE / UPDATE QUOTATION
-                    # =================================
-
                     if quotation_obj:
-
                         quotation_obj.detail_data = quotation_data
-
-                        quotation_obj.save(
-                            update_fields=[
-                                "detail_data",
-                                "updated_at"
-                            ]
-                        )
-
+                        quotation_obj.save(update_fields=["detail_data", "updated_at"])
                     else:
-
                         quotation_obj = ProjectDetail.objects.create(
-
                             project=project,
-
                             detail_type="quotation",
-
                             detail_data=quotation_data,
-
                             created_by=request.user
-
                         )
 
             messages.success(
@@ -2612,6 +2722,8 @@ def project_update(request, project_id):
                 "room_name": room_name,
 
                 "work_name": work_name,
+                "height": str(work.height or 0),
+                "width": str(work.width or 0),
 
                 "sqft": str(sqft),
 
@@ -2876,6 +2988,584 @@ def project_update(request, project_id):
         "owner/project_update.html",
         context
     )
+
+
+@login_required
+@require_POST
+def quotation_docx(request, project_id):
+   
+
+    try:
+        # -----------------------------------------
+        # GET PROJECT
+        # -----------------------------------------
+        project = get_object_or_404(
+            Project,
+            project_id=project_id
+        )
+
+        # -----------------------------------------
+        # READ QUOTATION DATA
+        # -----------------------------------------
+        raw_quotation = request.POST.get("quotation_json", "{}")
+        quotation = json.loads(raw_quotation or "{}")
+
+        if not isinstance(quotation, dict):
+            return JsonResponse(
+                {"error": "Unnown Format"},
+                status=400
+            )
+
+        items = quotation.get("items", [])
+
+        if not isinstance(items, list) or not items:
+            return JsonResponse(
+                {"error": "Data Not Found"},
+                status=400
+            )
+
+        # -----------------------------------------
+        # NUMBER CONVERSION
+        # -----------------------------------------
+        def to_decimal(value, field_name="Value"):
+            try:
+                return Decimal(
+                    str(value or "0").replace(",", "").strip()
+                )
+            except (InvalidOperation, ValueError, TypeError):
+                raise ValueError(
+                    f"{field_name} value correct-a illa."
+                )
+
+        def format_number(value):
+            value = to_decimal(value)
+            return f"{value:,.0f}"
+
+        # -----------------------------------------
+        # TABLE CELL FORMATTING
+        # -----------------------------------------
+        def set_cell_shading(cell, fill):
+            tc_pr = cell._tc.get_or_add_tcPr()
+
+            shading = OxmlElement("w:shd")
+            shading.set(qn("w:fill"), fill)
+
+            tc_pr.append(shading)
+
+        def set_cell_padding(
+            cell,
+            top=60,
+            start=60,
+            bottom=60,
+            end=60
+        ):
+            tc = cell._tc
+            tc_pr = tc.get_or_add_tcPr()
+
+            tc_mar = tc_pr.find(qn("w:tcMar"))
+
+            if tc_mar is None:
+                tc_mar = OxmlElement("w:tcMar")
+                tc_pr.append(tc_mar)
+
+            margins = [
+                ("top", top),
+                ("start", start),
+                ("bottom", bottom),
+                ("end", end),
+            ]
+
+            for margin_name, margin_value in margins:
+                margin_node = tc_mar.find(qn(f"w:{margin_name}"))
+
+                if margin_node is None:
+                    margin_node = OxmlElement(f"w:{margin_name}")
+                    tc_mar.append(margin_node)
+
+                margin_node.set(qn("w:w"), str(margin_value))
+                margin_node.set(qn("w:type"), "dxa")
+
+        def set_cell_text(
+            cell,
+            value,
+            bold=False,
+            color="000000",
+            size=8.5,
+            alignment=WD_ALIGN_PARAGRAPH.CENTER
+        ):
+            cell.text = str(value or "")
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+
+            set_cell_padding(cell)
+
+            for paragraph in cell.paragraphs:
+                paragraph.alignment = alignment
+                paragraph.paragraph_format.space_before = Pt(0)
+                paragraph.paragraph_format.space_after = Pt(0)
+                paragraph.paragraph_format.line_spacing = 1.0
+
+                for run in paragraph.runs:
+                    run.bold = bold
+                    run.font.name = "Cambria"
+                    run.font.size = Pt(8.5)
+                    run.font.color.rgb = RGBColor.from_string(color)
+
+                    # Apply Cambria to all font scripts
+                    run._element.rPr.rFonts.set(qn("w:eastAsia"), "Cambria")
+
+        def add_table_row(
+            table,
+            values,
+            fill=None,
+            bold=False,
+            color="000000",
+            size=8.5
+        ):
+            row = table.add_row()
+
+            for cell, value in zip(row.cells, values):
+                set_cell_text(
+                    cell,
+                    value,
+                    bold=bold,
+                    color=color,
+                    size=size
+                )
+
+                if fill:
+                    set_cell_shading(cell, fill)
+
+            return row
+
+        def add_section_row(
+            table,
+            title,
+            fill="FFFF00"
+        ):
+            row = table.add_row()
+            merged_cell = row.cells[0].merge(row.cells[-1])
+
+            set_cell_text(
+                merged_cell,
+                title,
+                bold=True,
+                size=8.5
+            )
+            set_cell_shading(merged_cell, fill)
+
+            return row
+
+        # -----------------------------------------
+        # DOCUMENT SETUP
+        # -----------------------------------------
+        doc = Document()
+
+        section = doc.sections[0]
+        section.top_margin = Inches(0.25)
+        section.bottom_margin = Inches(0.25)
+        section.left_margin = Inches(0.25)
+        section.right_margin = Inches(0.25)
+
+        section.page_width = Inches(8.27)
+        section.page_height = Inches(11.69)
+
+        # Default document font and spacing
+        normal_style = doc.styles["Normal"]
+        normal_style.font.name = "Cambria"
+        normal_style.font.size = Pt(8.5)
+        normal_style.paragraph_format.space_before = Pt(0)
+        normal_style.paragraph_format.space_after = Pt(0)
+        normal_style.paragraph_format.line_spacing = 1.0
+
+        # -----------------------------------------
+        # CLIENT NAME AND PROJECT LOCATION
+        # -----------------------------------------
+        client = getattr(project, "client", None)
+
+        client_name = (
+            getattr(client, "client_name", "")
+            or quotation.get("client_name", "")
+            or "CLIENT NAME"
+        )
+
+        project_location = (
+            getattr(project, "location", "")
+            or quotation.get("location", "")
+            or "LOCATION"
+        )
+
+        prepared_by = (
+            quotation.get("prepared_by")
+            or "DESIGN AND QUOTATION DONE BY SATHISH"
+        )
+
+        # -----------------------------------------
+        # LOGO / COMPANY HEADER
+        # -----------------------------------------
+        header_table = doc.add_table(rows=1, cols=1)
+        header_table.style = "Table Grid"
+        header_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+        header_cell = header_table.cell(0, 0)
+
+        set_cell_text(
+            header_cell,
+            "IBK\nINTERIORS BY KUMARAN",
+            bold=True,
+            size=8.5
+        )
+        set_cell_shading(header_cell, "D9D9D9")
+
+        # -----------------------------------------
+        # CLIENT / LOCATION / PREPARED BY HEADER
+        # -----------------------------------------
+        title_table = doc.add_table(rows=1, cols=3)
+        title_table.style = "Table Grid"
+        title_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+        title_values = [
+            str(client_name).upper(),
+            str(project_location).upper(),
+            str(prepared_by).upper(),
+        ]
+
+        for cell, value in zip(
+            title_table.rows[0].cells,
+            title_values
+        ):
+            set_cell_text(
+                cell,
+                value,
+                bold=True,
+                size=8.5
+            )
+            set_cell_shading(cell, "FFFF00")
+
+        # -----------------------------------------
+        # MAIN QUOTATION TABLE
+        # -----------------------------------------
+        table = doc.add_table(rows=1, cols=8)
+        table.style = "Table Grid"
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        table.autofit = True
+
+        headers = [
+            "S.NO",
+            "MODULE",
+            "L",
+            "H",
+            "SQ.FT",
+            "BWR",
+            "AMOUNT",
+            "ACCESSORIES DETAILS",
+        ]
+
+        for cell, label in zip(
+            table.rows[0].cells,
+            headers
+        ):
+            set_cell_text(
+                cell,
+                label,
+                bold=True,
+                size=8.5
+            )
+            set_cell_shading(cell, "E87500")
+
+        # -----------------------------------------
+        # GROUP ITEMS BY SECTION AND MODULE
+        # -----------------------------------------
+        grouped = {}
+
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+
+            section_name = str(
+                item.get("section")
+                or item.get("category")
+                or item.get("work_category")
+                or "CARPENTRY"
+            ).strip().upper()
+
+            module_name = str(
+                item.get("module")
+                or item.get("work_name")
+                or item.get("room_name")
+                or "WORK"
+            ).strip().upper()
+
+            grouped.setdefault(section_name, {})
+            grouped[section_name].setdefault(module_name, [])
+            grouped[section_name][module_name].append(item)
+
+        # -----------------------------------------
+        # ADD QUOTATION ROWS
+        # -----------------------------------------
+        serial = 1
+        subtotal = Decimal("0")
+
+        for section_name, modules in grouped.items():
+            add_section_row(
+                table,
+                section_name,
+                fill="FFFF00"
+            )
+
+            section_total = Decimal("0")
+
+            for module_name, module_items in modules.items():
+                # Module heading
+                add_section_row(
+                    table,
+                    module_name,
+                    fill="F4B183"
+                )
+
+                for item in module_items:
+                    length = to_decimal(
+                        item.get("length", item.get("l", 0)),
+                        "Length"
+                    )
+
+                    height = to_decimal(
+                        item.get("height", item.get("h", 0)),
+                        "Height"
+                    )
+
+                    sqft = to_decimal(
+                        item.get("sqft", 0),
+                        "Sq.ft"
+                    )
+
+                    rate = to_decimal(
+                        item.get("rate", item.get("bwr", 0)),
+                        "Rate"
+                    )
+
+                    amount = to_decimal(
+                        item.get("amount", sqft * rate),
+                        "Amount"
+                    )
+
+                    bwr_value = item.get("bwr", item.get("rate", 0))
+
+                    details = (
+                        item.get("details")
+                        or item.get("accessories")
+                        or item.get("accessories_details")
+                        or ""
+                    )
+
+                    work_name = (
+                        item.get("module")
+                        or item.get("work_name")
+                        or module_name
+                    )
+
+                    row_values = [
+                        serial,
+                        str(work_name).upper(),
+                        f"{length:g}" if length else "",
+                        f"{height:g}" if height else "",
+                        f"{sqft:g}" if sqft else "",
+                        f"{to_decimal(bwr_value, 'BWR'):g}",
+                        format_number(amount),
+                        str(details).upper(),
+                    ]
+
+                    add_table_row(
+                        table,
+                        row_values,
+                        fill="FCE4D6",
+                        color="FF0000",
+                        size=8.5
+                    )
+
+                    section_total += amount
+                    serial += 1
+
+            # Section total row
+            total_row = table.add_row()
+
+            merged_label = total_row.cells[0].merge(
+                total_row.cells[5]
+            )
+
+            set_cell_text(
+                merged_label,
+                "TOTAL",
+                bold=True,
+                size=8.5
+            )
+
+            set_cell_text(
+                total_row.cells[6],
+                format_number(section_total),
+                bold=True,
+                size=8.5
+            )
+
+            set_cell_text(
+                total_row.cells[7],
+                section_name,
+                bold=True,
+                size=8.5
+            )
+
+            for cell in total_row.cells:
+                set_cell_shading(cell, "FFFF00")
+
+            subtotal += section_total
+
+        # -----------------------------------------
+        # GRAND TOTAL / TRANSPORT / GST
+        # -----------------------------------------
+        discount = to_decimal(
+            quotation.get("discount", 0),
+            "Discount"
+        )
+
+        transport = to_decimal(
+            quotation.get("transport", 0),
+            "Transport"
+        )
+
+        gst_percent = to_decimal(
+            quotation.get("gst", 18),
+            "GST"
+        )
+
+        taxable_amount = max(
+            Decimal("0"),
+            subtotal - discount + transport
+        )
+
+        gst_amount = (
+            taxable_amount * gst_percent / Decimal("100")
+        )
+
+        grand_total = taxable_amount + gst_amount
+
+        # Blank paragraph before summary
+        spacer = doc.add_paragraph()
+        spacer.paragraph_format.space_before = Pt(0)
+        spacer.paragraph_format.space_after = Pt(0)
+        spacer.paragraph_format.line_spacing = 1.0
+
+        summary = doc.add_table(rows=0, cols=3)
+        summary.style = "Table Grid"
+        summary.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+        summary_rows = [
+            ("TOTAL", subtotal, ""),
+            (
+                "CARPENTRY TRANSPORT",
+                transport,
+                "LOADING, UNLOADING, MIRROR TRANSPORT ETC."
+            ),
+            (
+                f"GST {gst_percent:g}%",
+                gst_amount,
+                ""
+            ),
+            (
+                "GRAND TOTAL",
+                grand_total,
+                ""
+            ),
+        ]
+
+        for label, amount, note in summary_rows:
+            row = summary.add_row()
+
+            merged_label = row.cells[0].merge(row.cells[1])
+
+            set_cell_text(
+                merged_label,
+                label,
+                bold=True,
+                size=8.5
+            )
+
+            set_cell_text(
+                row.cells[2],
+                format_number(amount),
+                bold=True,
+                size=8.5
+            )
+
+            fill_color = (
+                "E87500"
+                if label == "GRAND TOTAL"
+                else "FFFF00"
+            )
+
+            for cell in row.cells:
+                set_cell_shading(cell, fill_color)
+
+        # -----------------------------------------
+        # NOTES
+        # -----------------------------------------
+        notes = str(
+            quotation.get("notes") or ""
+        ).strip()
+
+        if notes:
+            notes_heading = doc.add_paragraph()
+            notes_heading.paragraph_format.line_spacing = 1.0
+            notes_heading.paragraph_format.space_before = Pt(0)
+            notes_heading.paragraph_format.space_after = Pt(0)
+
+            notes_run = notes_heading.add_run("NOTES")
+            notes_run.bold = True
+            notes_run.font.name = "Cambria"
+            notes_run.font.size = Pt(8.5)
+
+            notes_paragraph = doc.add_paragraph(notes)
+            notes_paragraph.paragraph_format.line_spacing = 1.0
+            notes_paragraph.paragraph_format.space_before = Pt(0)
+            notes_paragraph.paragraph_format.space_after = Pt(0)
+
+            for run in notes_paragraph.runs:
+                run.font.name = "Cambria"
+                run.font.size = Pt(8.5)
+
+        # -----------------------------------------
+        # SAVE DOCX
+        # -----------------------------------------
+        buffer = BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+
+        response = HttpResponse(
+            buffer.getvalue(),
+            content_type=(
+                "application/vnd.openxmlformats-officedocument."
+                "wordprocessingml.document"
+            )
+        )
+
+        response["Content-Disposition"] = (
+            f'attachment; filename="quotation_{project.project_id}.docx"'
+        )
+
+        return response
+
+    except (
+        ValueError,
+        TypeError,
+        InvalidOperation,
+        json.JSONDecodeError
+    ) as error:
+        return JsonResponse(
+            {
+                "error": str(error)
+                or "Quotation data valid-a illa."
+            },
+            status=400
+        )
+
 
 
 @login_required(login_url='login')

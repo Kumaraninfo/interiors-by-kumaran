@@ -55,9 +55,8 @@
     font-weight: 700;
 }
 
-.quotation-page .btn-ibk {
-    background: #172331;
-    color: #fff;
+#downloadQuotationDocx , #saveQuotationBtn{
+    
     border: 1px solid #172331;
     border-radius: 8px;
     font-size: 12px;
@@ -65,9 +64,9 @@
     padding: 8px 13px;
 }
 
-.quotation-page .btn-ibk:hover {
-    background: #26384c;
-    color: #fff;
+#downloadQuotationDocx:hover ,#saveQuotationBtn:hover {
+    background: #172331 !important;
+    color: #fff !important;
 }
 
 .quotation-page .btn-outline-ibk {
@@ -268,6 +267,9 @@
 }
 </style>
 
+<form method="POST" id="quotationUpdateForm">
+    {% csrf_token %}
+
 <div class="quotation-page">
 
     <!-- Hidden fields for Django -->
@@ -275,6 +277,11 @@
            name="quotation_json"
            id="quotation_json"
            value="">
+
+    <input type="hidden"
+           name="deleted_work_ids"
+           id="deleted_work_ids"
+           value="[]">
 
     <input type="hidden"
            name="quotation_discount"
@@ -313,9 +320,13 @@
                     </div>
 
                     <div class="q-toolbar">
-                        <span class="q-version">
-                            Current Quotation
-                        </span>
+                        <button type="button"
+                                class="btn btn-outline-ibk"
+                                id="downloadQuotationDocx"
+                                data-docx-url="{% url 'quotation_docx' project.project_id %}">
+                            <i class="bi bi-download me-1"></i>
+                            Download Quotation
+                        </button>
                     </div>
 
                 </div>
@@ -338,116 +349,63 @@
 
                         <tbody id="quotationRows">
 
-                            {% if quotation_data.items %}
+                            {% for item in quotation_rows %}
 
-                                {% for item in quotation_data.items %}
+                            <tr data-work-id="{{ item.work_id|default:'' }}"
+                                data-height="{{ item.height|default:0 }}"
+                                data-width="{{ item.width|default:0 }}">
 
-                                <tr data-work-id="{{ item.work_id|default:'' }}">
+                                <td class="text-center">{{ forloop.counter }}</td>
 
-                                    <td class="text-center">{{ forloop.counter }}</td>
+                                <td>
+                                    <input type="text"
+                                           class="form-control q-room"
+                                           value="{{ item.room_name|default:'' }}">
+                                </td>
 
-                                    <td>
-                                        <input type="text"
-                                               class="form-control q-room"
-                                               value="{{ item.room_name|default:'' }}">
-                                    </td>
+                                <td>
+                                    <input type="text"
+                                           class="form-control description-input q-work"
+                                           value="{{ item.work_name|default:'' }}">
+                                </td>
 
-                                    <td>
-                                        <input type="text"
-                                               class="form-control description-input q-work"
-                                               value="{{ item.work_name|default:'' }}">
-                                    </td>
+                                <td>
+                                    <input type="number"
+                                           class="form-control q-sqft"
+                                           min="0"
+                                           step="1"
+                                           value="{{ item.sqft|default:0 }}">
+                                </td>
 
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-sqft"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.sqft|default:0 }}">
-                                    </td>
+                                <td>
+                                    <input type="number"
+                                           class="form-control q-rate"
+                                           min="0"
+                                           step="1"
+                                           value="{{ item.rate|default:0 }}">
+                                </td>
 
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-rate"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.rate|default:0 }}">
-                                    </td>
+                                <td class="amount-cell text-end">{{ item.amount|default:0 }}</td>
 
-                                    <td class="amount-cell text-end">0</td>
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="q-action delete q-delete"
+                                            title="Delete">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </td>
 
-                                    <td class="text-center">
-                                        <button type="button"
-                                                class="q-action delete q-delete"
-                                                title="Delete">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
+                            </tr>
 
-                                </tr>
+                            {% empty %}
 
-                                {% endfor %}
+                            <tr>
+                                <td colspan="7" class="q-empty">
+                                    No room works available. Add works from Edit Project.
+                                </td>
+                            </tr>
 
-                            {% else %}
-
-                                {% for item in quotation_rows %}
-
-                                <tr data-work-id="{{ item.work_id }}">
-
-                                    <td class="text-center">{{ forloop.counter }}</td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control q-room"
-                                               value="{{ item.room_name }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control description-input q-work"
-                                               value="{{ item.work_name }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-sqft"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.sqft|default:0 }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-rate"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.rate|default:0 }}">
-                                    </td>
-
-                                    <td class="amount-cell text-end">0</td>
-
-                                    <td class="text-center">
-                                        <button type="button"
-                                                class="q-action delete q-delete"
-                                                title="Delete">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-
-                                </tr>
-
-                                {% empty %}
-
-                                <tr>
-                                    <td colspan="7" class="q-empty">
-                                        No room works available.
-                                        Add works from Edit Project.
-                                    </td>
-                                </tr>
-
-                                {% endfor %}
-
-                            {% endif %}
+                            {% endfor %}
 
                         </tbody>
 
@@ -658,6 +616,8 @@
     const form = root.closest('form');
 
     const quotationJson = root.querySelector('#quotation_json');
+    const deletedWorkIdsInput = root.querySelector('#deleted_work_ids');
+    const deletedWorkIds = new Set();
     const discountHidden = root.querySelector('#quotation_discount');
     const transportHidden = root.querySelector('#quotation_transport');
     const gstHidden = root.querySelector('#quotation_gst');
@@ -665,14 +625,47 @@
     const discountInput = root.querySelector('#qDiscountInput');
     const transportInput = root.querySelector('#qTransportInput');
     const gstInput = root.querySelector('#qGstInput');
+    const saveButton = root.querySelector('#saveQuotationBtn');
 
+    function validateRooms() {
+        const roomInputs = [...tbody.querySelectorAll('.q-room')];
+
+        const hasEmptyRoom = roomInputs.some(input => !input.value.trim());
+
+        if (saveButton) {
+            saveButton.disabled = hasEmptyRoom || roomInputs.length === 0;
+            saveButton.title = hasEmptyRoom
+                ? 'Please enter a room name for every work.'
+                : '';
+        }
+
+        return !hasEmptyRoom && roomInputs.length > 0;
+    }
     const fmt = value => new Intl.NumberFormat('en-IN', {
         maximumFractionDigits: 0
     }).format(Math.round(Number(value) || 0));
 
 
+    // Show each room name only once for consecutive work rows.
+    // Keep the room input in every row so each work still saves its room_name.
+    function groupRoomNames() {
+        let previousRoom = null;
+
+        [...tbody.querySelectorAll('tr')].forEach(row => {
+            const roomInput = row.querySelector('.q-room');
+            if (!roomInput) return;
+
+            const roomName = roomInput.value.trim().toLowerCase();
+            const sameRoom = roomName && roomName === previousRoom;
+
+            roomInput.hidden = Boolean(sameRoom);
+            previousRoom = roomName || null;
+        });
+    }
+
     function recalculate() {
 
+        groupRoomNames();
         let subtotal = 0;
 
         [...tbody.querySelectorAll('tr')].forEach((row, index) => {
@@ -732,6 +725,8 @@
         const row = document.createElement('tr');
 
         row.dataset.workId = data.work_id || '';
+        row.dataset.height = data.height ?? 0;
+        row.dataset.width = data.width ?? 0;
 
         const room = document.createElement('input');
         room.type = 'text';
@@ -796,6 +791,10 @@
 
     tbody.addEventListener('input', function (event) {
 
+        if (event.target.matches('.q-room')) {
+            groupRoomNames();
+        }
+
         if (event.target.matches('.q-sqft, .q-rate')) {
             recalculate();
         }
@@ -811,13 +810,20 @@
     tbody.addEventListener('click', function (event) {
 
         const deleteButton = event.target.closest('.q-delete');
-
         if (!deleteButton) return;
 
-        deleteButton.closest('tr').remove();
+        const row = deleteButton.closest('tr');
+        const workId = row.dataset.workId;
 
+        // Send only the selected existing work ID to Django for deletion.
+        // Newly added unsaved rows have no ID and need no database deletion.
+        if (workId) {
+            deletedWorkIds.add(String(workId));
+            deletedWorkIdsInput.value = JSON.stringify([...deletedWorkIds]);
+        }
+
+        row.remove();
         recalculate();
-
     });
 
 
@@ -849,6 +855,11 @@
 
                 sqft: sqft,
 
+                // Keep H/W out of the visible quotation table; send them in the JSON.
+                height: Number(row.dataset.height || 0),
+
+                length: Number(row.dataset.width || 0),
+
                 rate: rate,
 
                 amount: sqft * rate
@@ -856,7 +867,7 @@
             });
 
         });
-
+        console.log(items)
         const totals = recalculate();
 
         const quotation = {
@@ -880,6 +891,7 @@
         };
 
         quotationJson.value = JSON.stringify(quotation);
+        deletedWorkIdsInput.value = JSON.stringify([...deletedWorkIds]);
 
         discountHidden.value = totals.discount;
         transportHidden.value = totals.transport;
@@ -889,13 +901,66 @@
 
 
     if (form) {
-
+        // Prepare the hidden JSON before the browser sends the POST data.
         form.addEventListener('submit', function () {
+            prepareQuotationData();
+        }, true);
 
+        // Prevent accidental double submission while saving.
+        const saveButton = root.querySelector('#saveQuotationBtn');
+        if (saveButton) {
+            saveButton.addEventListener('click', function () {
+                prepareQuotationData();
+            });
+        }
+    } else {
+        console.error('Quotation section must be inside the existing Django POST form.');
+    }
+
+    // Download the current quotation as a DOCX with one button.
+    const downloadDocxBtn = root.querySelector('#downloadQuotationDocx');
+
+    if (downloadDocxBtn && form) {
+        downloadDocxBtn.addEventListener('click', async function () {
             prepareQuotationData();
 
-        });
+            const originalHtml = downloadDocxBtn.innerHTML;
 
+            downloadDocxBtn.disabled = true;
+            downloadDocxBtn.innerHTML = `
+                <i class="bi bi-download me-1"></i>
+                Download Quotation
+                <i class="bi bi-arrow-repeat ms-2 download-spinner"></i>
+            `;
+
+            try {
+                const response = await fetch(downloadDocxBtn.dataset.docxUrl, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || 'Quotation download Error.');
+                }
+
+                const blob = await response.blob();
+                const fileUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = fileUrl;
+                link.download = 'quotation-{{ project.project_code|default:"Quotation" }}.docx';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(fileUrl);
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                downloadDocxBtn.disabled = false;
+                downloadDocxBtn.innerHTML = originalHtml;
+            }
+        });
     }
 
     recalculate();
@@ -904,3 +969,5 @@
 
 })();
 </script>
+
+</form>

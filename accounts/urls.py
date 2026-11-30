@@ -19,5 +19,10 @@ urlpatterns = [
     path("client-booking/",views.client_booking,name="client_booking"),
 
     path("owner/newproject/", views.owner_projects, name="newproject"),
+    path(
+    "project/<int:project_id>/quotation-docx/",
+    views.quotation_docx,
+    name="quotation_docx",
+),
 
 ]
