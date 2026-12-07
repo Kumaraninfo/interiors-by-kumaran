@@ -1,906 +1,294 @@
-
 <style>
-.quotation-page {
-    color: #172331;
-    font-size: 13px;
-}
-
-.quotation-page .q-card {
-    background: #fff;
-    border: 1px solid #e2e7ee;
-    border-radius: 14px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, .05);
-    padding: 16px;
-    height: 100%;
-}
-
-.quotation-page .q-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-}
-
-.quotation-page .q-heading > i {
-    font-size: 23px;
-    color: #b7791f;
-}
-
-.quotation-page .q-heading h5 {
-    font-size: 16px;
-    font-weight: 750;
-    margin: 0;
-    color: #172331;
-}
-
-.quotation-page .q-heading p {
-    font-size: 12px;
-    margin: 3px 0 0;
-    color: #64748b;
-}
-
-.quotation-page .q-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.quotation-page .q-version {
-    background: #e4f8e3;
-    color: #16803b;
-    border-radius: 20px;
-    padding: 7px 12px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.quotation-page .btn-ibk {
-    background: #172331;
-    color: #fff;
-    border: 1px solid #172331;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 650;
-    padding: 8px 13px;
-}
-
-.quotation-page .btn-ibk:hover {
-    background: #26384c;
-    color: #fff;
-}
-
-.quotation-page .btn-outline-ibk {
-    background: #fff;
-    color: #172331;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 650;
-    padding: 8px 12px;
-}
-
-.quotation-page .btn-gold {
-    background: #fff1cf;
-    color: #8a5700;
-    border: 1px solid #e6b64d;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 8px 13px;
-}
-
-.quotation-page .q-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.quotation-page .q-table {
-    
-    margin: 0;
-    font-size: 12px;
-    vertical-align: middle;
-}
-
-.quotation-page .q-table thead th {
-    background: #eef0f2;
-    color: #202a36;
-    font-weight: 750;
-    border-bottom: 1px solid #d7dce3;
-    padding: 11px 8px;
-    white-space: nowrap;
-}
-
-.quotation-page .q-table tbody td {
-    padding: 7px 8px;
-    border-color: #e3e7ed;
-}
-
-.quotation-page .q-table .form-control,
-.quotation-page .q-table .form-select {
-    font-size: 12px;
-    min-width: 75px;
-    padding: 6px 7px;
-    border-color: #d8dee7;
-    border-radius: 7px;
-}
-
-.quotation-page .q-table .description-input {
-    min-width: 190px;
-}
-
-.quotation-page .q-table .room-input {
-    min-width: 120px;
-}
-
-.quotation-page .q-table .amount-cell {
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.quotation-page .q-action {
-    border: 0;
-    background: transparent;
-    padding: 3px 6px;
-    font-size: 16px;
-}
-
-.quotation-page .q-action.delete {
-    color: #dc2626;
-}
-
-.quotation-page .q-add {
-    margin-top: 11px;
-    background: #fff0c9;
-    color: #8a5700;
-    border: 0;
-    border-radius: 8px;
-    padding: 8px 13px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.quotation-page .q-summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 2px;
-    border-bottom: 1px solid #edf0f3;
-    font-size: 13px;
-}
-
-.quotation-page .q-summary-row strong {
-    white-space: nowrap;
-}
-
-.quotation-page .q-summary-row input {
-    width: 115px;
-    text-align: right;
-    font-size: 12px;
-}
-
-.quotation-page .q-total {
-    background: #fff0c9;
-    border-radius: 9px;
-    padding: 12px;
-    margin-top: 10px;
-    font-weight: 800;
-    font-size: 14px;
-}
-
-.quotation-page .q-meta {
-    display: grid;
-    grid-template-columns: 18px 1fr auto;
-    gap: 9px;
-    align-items: center;
-    padding: 8px 0;
-    font-size: 12px;
-    border-bottom: 1px solid #f0f2f5;
-}
-
-.quotation-page .q-meta:last-child {
-    border-bottom: 0;
-}
-
-.quotation-page .q-meta i {
-    color: #64748b;
-    font-size: 14px;
-}
-
-.quotation-page .q-meta strong {
-    font-weight: 650;
-    text-align: right;
-}
-
-.quotation-page .q-notes textarea {
-    min-height: 75px;
-    font-size: 12px;
-    border-color: #d8dee7;
-    border-radius: 9px;
-}
-
-.quotation-page .q-footer {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-}
-
-.quotation-page .q-footer-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-}
-
-.quotation-page .q-empty {
-    text-align: center;
-    padding: 25px;
-    color: #64748b;
-}
-
-.quotation-page .q-footer .btn {
-    white-space: nowrap;
-}
-
-@media (max-width: 767.98px) {
-    .quotation-page .q-card {
-        padding: 12px;
-    }
-
-    .quotation-page .q-footer {
-        align-items: stretch;
-    }
-
-    .quotation-page .q-footer-actions {
-        justify-content: flex-start;
-    }
-
-    .quotation-page .q-footer-actions .btn {
-        flex: 1;
-    }
-
-    .quotation-page .q-heading h5 {
-        font-size: 15px;
-    }
-}
+.quotation-page{color:#172331;font-size:13px}
+.quotation-page .q-card{background:#fff;border:1px solid #e2e7ee;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.05);padding:16px;height:100%}
+.quotation-page .q-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.quotation-page .q-heading>i{font-size:23px;color:#b7791f}
+.quotation-page .q-heading h5{font-size:16px;font-weight:750;margin:0;color:#172331}
+.quotation-page .q-heading p{font-size:12px;margin:3px 0 0;color:#64748b}
+.quotation-page .q-table-wrap{width:100%;overflow-x:auto}
+.quotation-page .q-table{margin:0;font-size:12px;vertical-align:middle;min-width:620px}
+.quotation-page .q-table thead th{background:#eef0f2;color:#202a36;font-weight:750;border-bottom:1px solid #d7dce3;padding:11px 8px;white-space:nowrap}
+.quotation-page .q-table tbody td{padding:10px 8px;border-color:#e3e7ed;vertical-align:middle}\n.quotation-page .q-table tbody td[rowspan]{vertical-align:middle;text-align:center;font-weight:700}
+.quotation-page .q-table .amount-cell{font-weight:700;white-space:nowrap}
+.quotation-page .q-summary-table{min-width:0}
+.quotation-page .q-summary-table td{padding:11px 8px}
+.quotation-page .q-summary-table td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.quotation-page .q-total-row td{background:#fff0c9;font-size:14px;font-weight:800}
+.quotation-page .q-notes-text{white-space:pre-wrap;color:#475569;line-height:1.6}
+.quotation-page .q-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.quotation-page .btn-outline-ibk{background:#fff;color:#172331;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:650;padding:8px 12px}
+.quotation-page .btn-ibk{background:#172331;color:#fff;border:1px solid #172331;border-radius:8px;font-size:12px;font-weight:650;padding:8px 13px}
+.quotation-page .q-empty{text-align:center;padding:25px;color:#64748b}
+@media(max-width:767.98px){.quotation-page .q-card{padding:12px}.quotation-page .q-heading h5{font-size:15px}}
 </style>
 
-<div class="quotation-page">
+<form method="POST" id="quotationUpdateForm">
+    {% csrf_token %}
+    <div class="quotation-page">
+        <input type="hidden" name="quotation_json" id="quotation_json" value="">
+        <input type="hidden" name="deleted_work_ids" id="deleted_work_ids" value="[]">
 
-    <!-- Hidden fields for Django -->
-    <input type="hidden"
-           name="quotation_json"
-           id="quotation_json"
-           value="">
-
-    <input type="hidden"
-           name="quotation_discount"
-           id="quotation_discount"
-           value="{{ quotation_data.discount|default:0 }}">
-
-    <input type="hidden"
-           name="quotation_transport"
-           id="quotation_transport"
-           value="{{ quotation_data.transport|default:0 }}">
-
-    <input type="hidden"
-           name="quotation_gst"
-           id="quotation_gst"
-           value="{{ quotation_data.gst|default:18 }}">
-
-    <div class="row g-3">
-
-        <!-- LEFT: QUOTATION TABLE -->
-        <div class="col-lg-8">
-
-            <div class="q-card">
-
-                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
-
-                    <div class="q-heading mb-0">
-                        <i class="bi bi-file-earmark-text"></i>
-
-                        <div>
-                            <h5>
-                                Quotation – {{ project.project_code }}
-                            </h5>
-
-                            <p>Interior Work Quotation</p>
+        <div class="row g-3 align-items-start">
+            <!-- LEFT: QUOTATION WORK TABLE -->
+            <div class="col-lg-8">
+                <div class="q-card">
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
+                        <div class="q-heading mb-0">
+                            <i class="bi bi-file-earmark-text"></i>
+                            <div>
+                                <h5>Quotation – {{ project.project_code }}</h5>
+                                <p>Interior Work Quotation</p>
+                            </div>
+                        </div>
+                        <div class="q-toolbar">
+                            <button type="button" class="btn btn-outline-ibk" id="downloadQuotationDocx"
+                                    data-docx-url="{% url 'quotation_docx' project.project_id %}">
+                                <i class="bi bi-download me-1"></i> Download Quotation
+                            </button>
                         </div>
                     </div>
 
-                    <div class="q-toolbar">
-                        <span class="q-version">
-                            Current Quotation
-                        </span>
-                    </div>
-
-                </div>
-
-                <div class="q-table-wrap">
-
-                    <table class="table q-table" id="quotationTable">
-
-                        <thead>
-                            <tr>
-                                <th class="text-center">S.No</th>
-                                <th>Room</th>
-                                <th>Work Description</th>
-                                <th>Sq.ft</th>
-                                <th>Rate (₹)</th>
-                                <th>Amount (₹)</th>
-                                <th class="text-center">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="quotationRows">
-
-                            {% if quotation_data.items %}
-
-                                {% for item in quotation_data.items %}
-
-                                <tr data-work-id="{{ item.work_id|default:'' }}">
-
-                                    <td class="text-center">{{ forloop.counter }}</td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control q-room"
-                                               value="{{ item.room_name|default:'' }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control description-input q-work"
-                                               value="{{ item.work_name|default:'' }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-sqft"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.sqft|default:0 }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-rate"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.rate|default:0 }}">
-                                    </td>
-
-                                    <td class="amount-cell text-end">0</td>
-
-                                    <td class="text-center">
-                                        <button type="button"
-                                                class="q-action delete q-delete"
-                                                title="Delete">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-
-                                </tr>
-
-                                {% endfor %}
-
-                            {% else %}
-
-                                {% for item in quotation_rows %}
-
-                                <tr data-work-id="{{ item.work_id }}">
-
-                                    <td class="text-center">{{ forloop.counter }}</td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control q-room"
-                                               value="{{ item.room_name }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control description-input q-work"
-                                               value="{{ item.work_name }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-sqft"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.sqft|default:0 }}">
-                                    </td>
-
-                                    <td>
-                                        <input type="number"
-                                               class="form-control q-rate"
-                                               min="0"
-                                               step="1"
-                                               value="{{ item.rate|default:0 }}">
-                                    </td>
-
-                                    <td class="amount-cell text-end">0</td>
-
-                                    <td class="text-center">
-                                        <button type="button"
-                                                class="q-action delete q-delete"
-                                                title="Delete">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </td>
-
-                                </tr>
-
-                                {% empty %}
-
+                    <div class="q-table-wrap">
+                        <table class="table q-table" id="quotationTable">
+                            <thead>
                                 <tr>
-                                    <td colspan="7" class="q-empty">
-                                        No room works available.
-                                        Add works from Edit Project.
-                                    </td>
+                                    <th class="text-center">S.No</th>
+                                    <th>Room</th>
+                                    <th>Work Description</th>
+                                    <th class="text-end">Sq.ft</th>
+                                    <th class="text-end">Rate (₹)</th>
+                                    <th class="text-end">Amount (₹)</th>
                                 </tr>
-
+                            </thead>
+                            <tbody id="quotationRows">
+                                {% for item in quotation_rows %}
+                                <tr data-work-id="{{ item.work_id|default:'' }}"
+                                    data-room="{{ item.room_name|default:''|escape }}"
+                                    data-work="{{ item.work_name|default:''|escape }}"
+                                    data-sqft="{{ item.sqft|default:0 }}"
+                                    data-rate="{{ item.rate|default:0 }}"
+                                    data-height="{{ item.height|default:0 }}"
+                                    data-width="{{ item.width|default:0 }}">
+                                    <td class="text-center">{{ forloop.counter }}</td>
+                                    <td class="q-room-display">{{ item.room_name|default:'' }}</td>
+                                    <td class="q-work-display">{{ item.work_name|default:'' }}</td>
+                                    <td class="text-end">{{ item.sqft|default:0 }}</td>
+                                    <td class="text-end">{{ item.rate|default:0|floatformat:0 }}</td>
+                                    <td class="amount-cell text-end">{{ item.amount|default:0|floatformat:0 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" class="q-empty">No quotation works available.</td></tr>
                                 {% endfor %}
-
-                            {% endif %}
-
-                        </tbody>
-
-                    </table>
-
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-
-                <button type="button"
-                        class="q-add"
-                        id="addQuotationRow">
-
-                    <i class="bi bi-plus-lg me-1"></i>
-                    Add Work
-
-                </button>
-
             </div>
 
-        </div>
-
-        <!-- RIGHT: SUMMARY -->
-        <div class="col-lg-4">
-
-            <div class="q-card mb-3">
-
-                <div class="q-heading">
-                    <i class="bi bi-calculator"></i>
-
-                    <div>
-                        <h5>Quotation Summary</h5>
+            <!-- RIGHT: QUOTATION SUMMARY TABLE -->
+            <div class="col-lg-4">
+                <div class="q-card">
+                    <div class="q-heading">
+                        <i class="bi bi-calculator"></i>
+                        <div><h5>Quotation Summary</h5></div>
+                    </div>
+                    <div class="q-table-wrap">
+                        <table class="table q-table q-summary-table mb-0">
+                            <tbody>
+                                <tr><td>Sub Total</td><td id="qSubtotal">₹ {{ quotation_data.subtotal|default:0|floatformat:0 }}</td></tr>
+                                {% if quotation_data.discount %}
+                                <tr><td>Discount</td><td id="qDiscount">₹ {{ quotation_data.discount|default:0|floatformat:0 }}</td></tr>
+                                {% else %}
+                                <tr id="discountRow" hidden><td>Discount</td><td id="qDiscount">₹ 0</td></tr>
+                                {% endif %}
+                                <tr><td>Transport</td><td id="qTransport">₹ {{ quotation_data.extra_transport|default:0|floatformat:0 }}</td></tr>
+                                <tr><td>GST Amount</td><td id="qTax">₹ {{ quotation_data.gst_amount|default:0|floatformat:0 }}</td></tr>
+                                <tr class="q-total-row"><td>Total Quotation</td><td id="qGrandTotal">₹ {{ quotation_data.total_quotation|default:0|floatformat:0 }}</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
-                <div class="q-summary-row">
-                    <span>Sub Total</span>
-                    <strong id="qSubtotal">₹ 0</strong>
-                </div>
-
-                <div class="q-summary-row">
-
-                    <label for="qDiscountInput" class="mb-0">
-                        Discount
-                    </label>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <span>₹</span>
-
-                        <input type="number"
-                               id="qDiscountInput"
-                               class="form-control form-control-sm"
-                               min="0"
-                               step="1"
-                               value="{{ quotation_data.discount|default:0 }}">
-                    </div>
-
-                </div>
-
-                <div class="q-summary-row">
-
-                    <label for="qTransportInput" class="mb-0">
-                        Transport
-                    </label>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <span>₹</span>
-
-                        <input type="number"
-                               id="qTransportInput"
-                               class="form-control form-control-sm"
-                               min="0"
-                               step="1"
-                               value="{{ quotation_data.transport|default:0 }}">
-                    </div>
-
-                </div>
-
-                <div class="q-summary-row">
-
-                    <label for="qGstInput" class="mb-0">
-                        GST (%)
-                    </label>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <input type="number"
-                               id="qGstInput"
-                               class="form-control form-control-sm"
-                               min="0"
-                               max="100"
-                               step="1"
-                               value="{{ quotation_data.gst|default:18 }}">
-                        <span>%</span>
-                    </div>
-
-                </div>
-
-                <div class="q-summary-row">
-                    <span>GST Amount</span>
-                    <strong id="qTax">₹ 0</strong>
-                </div>
-
-                <div class="q-total d-flex justify-content-between gap-2">
-                    <span>Total Quotation</span>
-                    <strong id="qGrandTotal">₹ 0</strong>
-                </div>
-
             </div>
 
-            <!-- QUOTATION DETAILS -->
-            <!-- <div class="q-card">
-
-                <div class="q-heading">
-                    <i class="bi bi-info-circle"></i>
-
-                    <div>
-                        <h5>Quotation Details</h5>
+            <!-- NOTES -->
+            {% if quotation_data.remarks %}
+            <div class="col-12">
+                <div class="q-card">
+                    <div class="q-heading mb-2">
+                        <i class="bi bi-journal-check"></i><h5>Quotation Notes</h5>
                     </div>
+                    <div class="q-notes-text">{{ quotation_data.remarks }}</div>
                 </div>
-
-                <div class="q-meta">
-                    <i class="bi bi-calendar-event"></i>
-                    <span>Quotation Date</span>
-                    <strong>{% now "d M Y" %}</strong>
-                </div>
-
-                <div class="q-meta">
-                    <i class="bi bi-clock"></i>
-                    <span>Validity</span>
-                    <strong>30 Days</strong>
-                </div>
-
-                <div class="q-meta">
-                    <i class="bi bi-person"></i>
-                    <span>Prepared By</span>
-                    <strong>{{ request.user.username }}</strong>
-                </div>
-
-                <div class="q-meta">
-                    <i class="bi bi-house"></i>
-                    <span>Project</span>
-                    <strong>{{ project.project_code }}</strong>
-                </div>
-
-            </div> -->
-
-        </div>
-
-        <!-- NOTES -->
-        <div class="col-12">
-
-            <div class="q-card q-notes">
-
-                <div class="q-footer">
-
-                    <div class="flex-grow-1"
-                         style="min-width:260px;max-width:560px">
-
-                        <div class="q-heading mb-2">
-                            <i class="bi bi-journal-check"></i>
-                            <h5>Quotation Notes</h5>
-                        </div>
-
-                        <textarea
-                            class="form-control"
-                            id="qNotes"
-                            placeholder="Enter quotation notes...">{{ quotation_data.notes|default:'' }}</textarea>
-
-                    </div>
-
-                    <div class="q-footer-actions">
-
-                        <button type="button"
-                                class="btn btn-outline-ibk"
-                                onclick="window.location.reload()">
-
-                            Cancel
-
-                        </button>
-
-                        <button type="submit"
-                                class="btn btn-ibk"
-                                id="saveQuotationBtn">
-
-                            <i class="bi bi-check-lg me-1"></i>
-                            Update Quotation
-
-                        </button>
-
-                    </div>
-
-                </div>
-
             </div>
+            {% endif %}
 
         </div>
-
     </div>
-
-</div>
+</form>
 
 <script>
 (function () {
-
     const root = document.querySelector('.quotation-page');
-
     if (!root) return;
 
+    const form = root.closest('#quotationUpdateForm');
+    const jsonInput = root.querySelector('#quotation_json');
     const tbody = root.querySelector('#quotationRows');
-    const form = root.closest('form');
 
-    const quotationJson = root.querySelector('#quotation_json');
-    const discountHidden = root.querySelector('#quotation_discount');
-    const transportHidden = root.querySelector('#quotation_transport');
-    const gstHidden = root.querySelector('#quotation_gst');
+    const cleanText = (value) => String(value || '')
+        .replace(/_/g, ' ')
+        .trim()
+        .toLowerCase()
+        .replace(/\b\w/g, letter => letter.toUpperCase());
 
-    const discountInput = root.querySelector('#qDiscountInput');
-    const transportInput = root.querySelector('#qTransportInput');
-    const gstInput = root.querySelector('#qGstInput');
-
-    const fmt = value => new Intl.NumberFormat('en-IN', {
+    const money = (value) => new Intl.NumberFormat('en-IN', {
         maximumFractionDigits: 0
-    }).format(Math.round(Number(value) || 0));
+    }).format(Number(value) || 0);
 
+    // Group every work by room name. Each room gets only one S.No
+    // and one Room cell, spanning all work rows for that room.
+    function mergeRoomRows() {
+        const originalRows = [...tbody.querySelectorAll('tr[data-room]')];
+        const groups = new Map();
 
-    function recalculate() {
+        originalRows.forEach(row => {
+            const roomName = cleanText(row.dataset.room || '');
+            const key = roomName.toLowerCase();
 
-        let subtotal = 0;
-
-        [...tbody.querySelectorAll('tr')].forEach((row, index) => {
-
-            const sqftInput = row.querySelector('.q-sqft');
-            const rateInput = row.querySelector('.q-rate');
-            const amountCell = row.querySelector('.amount-cell');
-
-            if (!sqftInput || !rateInput || !amountCell) return;
-
-            row.cells[0].textContent = index + 1;
-
-            const sqft = Number(sqftInput.value || 0);
-            const rate = Number(rateInput.value || 0);
-
-            const amount = sqft * rate;
-
-            subtotal += amount;
-
-            amountCell.textContent = fmt(amount);
-
+            if (!groups.has(key)) {
+                groups.set(key, { roomName, rows: [] });
+            }
+            groups.get(key).rows.push(row);
         });
 
-        const discount = Math.max(0, Number(discountInput.value || 0));
-        const transport = Math.max(0, Number(transportInput.value || 0));
-        const gst = Math.max(0, Number(gstInput.value || 0));
+        let serialNumber = 0;
 
-        const taxable = Math.max(0, subtotal - discount + transport);
+        groups.forEach(group => {
+            serialNumber++;
 
-        const taxAmount = taxable * gst / 100;
+            // Keep all work rows for the same room together.
+            group.rows.forEach(row => tbody.appendChild(row));
 
-        const grandTotal = taxable + taxAmount;
+            const firstRow = group.rows[0];
+            const firstSerialCell = firstRow.cells[0];
+            const firstRoomCell = firstRow.cells[1];
 
-        root.querySelector('#qSubtotal').textContent =
-            '₹ ' + fmt(subtotal);
+            firstSerialCell.textContent = serialNumber;
+            firstRoomCell.textContent = group.roomName;
 
-        root.querySelector('#qTax').textContent =
-            '₹ ' + fmt(taxAmount);
+            if (group.rows.length > 1) {
+                firstSerialCell.rowSpan = group.rows.length;
+                firstRoomCell.rowSpan = group.rows.length;
 
-        root.querySelector('#qGrandTotal').textContent =
-            '₹ ' + fmt(grandTotal);
-
-        return {
-            subtotal,
-            discount,
-            transport,
-            gst,
-            tax_amount: taxAmount,
-            grand_total: grandTotal
-        };
-
-    }
-
-
-    function addQuotationRow(data = {}) {
-
-        const row = document.createElement('tr');
-
-        row.dataset.workId = data.work_id || '';
-
-        const room = document.createElement('input');
-        room.type = 'text';
-        room.className = 'form-control q-room';
-        room.value = data.room_name || '';
-        room.placeholder = 'Room name';
-
-        const work = document.createElement('input');
-        work.type = 'text';
-        work.className = 'form-control description-input q-work';
-        work.value = data.work_name || '';
-        work.placeholder = 'Work description';
-
-        const sqft = document.createElement('input');
-        sqft.type = 'number';
-        sqft.min = '0';
-        sqft.step = '1';
-        sqft.className = 'form-control q-sqft';
-        sqft.value = data.sqft || 0;
-
-        const rate = document.createElement('input');
-        rate.type = 'number';
-        rate.min = '0';
-        rate.step = '1';
-        rate.className = 'form-control q-rate';
-        rate.value = data.rate || 0;
-
-        row.innerHTML = `
-            <td class="text-center"></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td class="amount-cell text-end">0</td>
-            <td class="text-center">
-                <button type="button"
-                        class="q-action delete q-delete"
-                        title="Delete">
-                    <i class="bi bi-trash3"></i>
-                </button>
-            </td>
-        `;
-
-        row.cells[1].appendChild(room);
-        row.cells[2].appendChild(work);
-        row.cells[3].appendChild(sqft);
-        row.cells[4].appendChild(rate);
-
-        tbody.appendChild(row);
-
-        recalculate();
-
-    }
-
-
-    root.querySelector('#addQuotationRow').addEventListener('click', function () {
-
-        addQuotationRow();
-
-    });
-
-
-    tbody.addEventListener('input', function (event) {
-
-        if (event.target.matches('.q-sqft, .q-rate')) {
-            recalculate();
-        }
-
-    });
-
-
-    discountInput.addEventListener('input', recalculate);
-    transportInput.addEventListener('input', recalculate);
-    gstInput.addEventListener('input', recalculate);
-
-
-    tbody.addEventListener('click', function (event) {
-
-        const deleteButton = event.target.closest('.q-delete');
-
-        if (!deleteButton) return;
-
-        deleteButton.closest('tr').remove();
-
-        recalculate();
-
-    });
-
-
-    function prepareQuotationData() {
-
-        const items = [];
-
-        tbody.querySelectorAll('tr').forEach(row => {
-
-            const roomInput = row.querySelector('.q-room');
-            const workInput = row.querySelector('.q-work');
-            const sqftInput = row.querySelector('.q-sqft');
-            const rateInput = row.querySelector('.q-rate');
-
-            if (!roomInput || !workInput || !sqftInput || !rateInput) {
-                return;
+                group.rows.slice(1).forEach(row => {
+                    row.deleteCell(1); // Remove duplicate Room cell.
+                    row.deleteCell(0); // Remove duplicate S.No cell.
+                });
             }
 
-            const sqft = Number(sqftInput.value || 0);
-            const rate = Number(rateInput.value || 0);
+            group.rows.forEach(row => {
+                const workCell = row.querySelector('.q-work-display');
+                if (workCell) {
+                    workCell.textContent = cleanText(row.dataset.work || '');
+                }
+            });
+        });
+    }
+
+    mergeRoomRows();
+
+    function prepareQuotationData() {
+        const items = [];
+
+        tbody.querySelectorAll('tr[data-room]').forEach(row => {
+            const sqft = Number(row.dataset.sqft || 0);
+            const rate = Number(row.dataset.rate || 0);
 
             items.push({
-
                 work_id: row.dataset.workId || null,
-
-                room_name: roomInput.value.trim(),
-
-                work_name: workInput.value.trim(),
-
+                room_name: cleanText(row.dataset.room || ''),
+                work_name: cleanText(row.dataset.work || ''),
                 sqft: sqft,
 
+                // Same dimension-transfer method as the editable quotation:
+                // keep H/L hidden in the table, but send them in quotation_json.
+                height: Number(row.dataset.height || 0),
+                length: Number(row.dataset.width || 0),
+
                 rate: rate,
-
-                amount: sqft * rate
-
+                amount: Number((sqft * rate).toFixed(2))
             });
-
         });
 
-        const totals = recalculate();
+        // Values are read from the saved quotation data in the database.
+        const subtotal = Number("{{ quotation_data.subtotal|default:0 }}") || 0;
+        const discount = Number("{{ quotation_data.discount|default:0 }}") || 0;
+        const transport = Number("{{ quotation_data.extra_transport|default:0 }}") || 0;
+        const gstPercentage = Number("{{ quotation_data.gst_percentage|default:0 }}") || 0;
+        const gstAmount = Number("{{ quotation_data.gst_amount|default:0 }}") || 0;
+        const totalQuotation = Number("{{ quotation_data.total_quotation|default:0 }}") || 0;
+        const remarks = "{{ quotation_data.remarks|default:''|escapejs }}";
 
-        const quotation = {
-
+        jsonInput.value = JSON.stringify({
             items: items,
-
-            subtotal: totals.subtotal,
-
-            discount: totals.discount,
-
-            transport: totals.transport,
-
-            gst: totals.gst,
-
-            tax_amount: totals.tax_amount,
-
-            grand_total: totals.grand_total,
-
-            notes: root.querySelector('#qNotes').value.trim()
-
-        };
-
-        quotationJson.value = JSON.stringify(quotation);
-
-        discountHidden.value = totals.discount;
-        transportHidden.value = totals.transport;
-        gstHidden.value = totals.gst;
-
-    }
-
-
-    if (form) {
-
-        form.addEventListener('submit', function () {
-
-            prepareQuotationData();
-
+            subtotal: subtotal,
+            discount: discount,
+            extra_transport: transport,
+            gst_percentage: gstPercentage,
+            gst_amount: gstAmount,
+            total_quotation: totalQuotation,
+            remarks: remarks
         });
-
     }
 
-    recalculate();
+    // Prepare hidden JSON before any form POST, using the same method as the editable quotation.
+    if (form) {
+        form.addEventListener('submit', function () {
+            prepareQuotationData();
+        }, true);
+    }
 
+    const downloadBtn = root.querySelector('#downloadQuotationDocx');
+    if (downloadBtn && form) {
+        downloadBtn.addEventListener('click', async function () {
+            prepareQuotationData();
+            const oldText = downloadBtn.innerHTML;
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i> Preparing...';
+
+            try {
+                const response = await fetch(downloadBtn.dataset.docxUrl, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || 'Quotation download failed.');
+                }
+
+                const blob = await response.blob();
+                const fileUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = fileUrl;
+                link.download = 'quotation-{{ project.project_code|default:"Quotation" }}.docx';
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(() => {
+                    URL.revokeObjectURL(fileUrl);
+                    link.remove();
+                }, 1000);
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = oldText;
+            }
+        });
+    }
+
+    // Ensure the hidden JSON is ready even if another script submits the form.
     prepareQuotationData();
-
 })();
 </script>

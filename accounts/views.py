@@ -23,7 +23,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 
 from io import BytesIO
-
+import os
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from docx import Document
@@ -32,7 +32,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-
+from django.conf import settings
 
 
 
@@ -2989,12 +2989,9 @@ def project_update(request, project_id):
         context
     )
 
-
 @login_required
 @require_POST
 def quotation_docx(request, project_id):
-   
-
     try:
         # -----------------------------------------
         # GET PROJECT
@@ -3012,7 +3009,7 @@ def quotation_docx(request, project_id):
 
         if not isinstance(quotation, dict):
             return JsonResponse(
-                {"error": "Unnown Format"},
+                {"error": "Unknown quotation format"},
                 status=400
             )
 
@@ -3020,7 +3017,7 @@ def quotation_docx(request, project_id):
 
         if not isinstance(items, list) or not items:
             return JsonResponse(
-                {"error": "Data Not Found"},
+                {"error": "Quotation data not found"},
                 status=400
             )
 
@@ -3038,30 +3035,68 @@ def quotation_docx(request, project_id):
                 )
 
         def format_number(value):
-            value = to_decimal(value)
-            return f"{value:,.0f}"
+            return f"{to_decimal(value):.0f}"
 
         # -----------------------------------------
-        # TABLE CELL FORMATTING
+        # DISPLAY NAME
+        # Replace underscores with spaces
+        # -----------------------------------------
+        def display_name(value):
+            return str(value or "").replace("_", " ").strip()
+
+        # -----------------------------------------
+        # ACCESSORIES DETAILS
+        # -----------------------------------------
+        def get_accessories_details(work_name, item):
+            work_key = display_name(work_name).upper()
+
+            accessories_map = {
+                "BASE UNIT": "BWR PLYWOOD, HDHMR DOOR",
+                "WALL UNIT": "BWR PLYWOOD, HDHMR DOOR",
+                "KITCHEN ACCESSORIES": "PVC CUTLERY, PLATE RACK, ETC.",
+                "TANDOM DRAWER": "EBCO ACCESSORIES",
+                "TANDEM DRAWER": "EBCO ACCESSORIES",
+            }
+
+            # Specific accessories for selected work names
+            if work_key in accessories_map:
+                return accessories_map[work_key]
+
+            # Use saved details if available
+            saved_details = (
+                item.get("details")
+                or item.get("accessories")
+                or item.get("accessories_details")
+                or ""
+            )
+
+            # Default accessories for all other works
+            return (
+                display_name(saved_details)
+                or "MR PLYWOOD, HDHMR DOOR"
+            )
+
+        # -----------------------------------------
+        # CELL SHADING
         # -----------------------------------------
         def set_cell_shading(cell, fill):
             tc_pr = cell._tc.get_or_add_tcPr()
 
             shading = OxmlElement("w:shd")
             shading.set(qn("w:fill"), fill)
-
             tc_pr.append(shading)
 
+        # -----------------------------------------
+        # CELL PADDING / ROW SPACING
+        # -----------------------------------------
         def set_cell_padding(
             cell,
-            top=60,
+            top=100,
             start=60,
-            bottom=60,
+            bottom=100,
             end=60
         ):
-            tc = cell._tc
-            tc_pr = tc.get_or_add_tcPr()
-
+            tc_pr = cell._tc.get_or_add_tcPr()
             tc_mar = tc_pr.find(qn("w:tcMar"))
 
             if tc_mar is None:
@@ -3076,15 +3111,28 @@ def quotation_docx(request, project_id):
             ]
 
             for margin_name, margin_value in margins:
-                margin_node = tc_mar.find(qn(f"w:{margin_name}"))
+                margin_node = tc_mar.find(
+                    qn(f"w:{margin_name}")
+                )
 
                 if margin_node is None:
-                    margin_node = OxmlElement(f"w:{margin_name}")
+                    margin_node = OxmlElement(
+                        f"w:{margin_name}"
+                    )
                     tc_mar.append(margin_node)
 
-                margin_node.set(qn("w:w"), str(margin_value))
-                margin_node.set(qn("w:type"), "dxa")
+                margin_node.set(
+                    qn("w:w"),
+                    str(margin_value)
+                )
+                margin_node.set(
+                    qn("w:type"),
+                    "dxa"
+                )
 
+        # -----------------------------------------
+        # CELL TEXT
+        # -----------------------------------------
         def set_cell_text(
             cell,
             value,
@@ -3094,7 +3142,9 @@ def quotation_docx(request, project_id):
             alignment=WD_ALIGN_PARAGRAPH.CENTER
         ):
             cell.text = str(value or "")
-            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            cell.vertical_alignment = (
+                WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            )
 
             set_cell_padding(cell)
 
@@ -3107,12 +3157,17 @@ def quotation_docx(request, project_id):
                 for run in paragraph.runs:
                     run.bold = bold
                     run.font.name = "Cambria"
-                    run.font.size = Pt(8.5)
+                    run.font.size = Pt(size)
                     run.font.color.rgb = RGBColor.from_string(color)
 
-                    # Apply Cambria to all font scripts
-                    run._element.rPr.rFonts.set(qn("w:eastAsia"), "Cambria")
+                    run._element.get_or_add_rPr().rFonts.set(
+                        qn("w:eastAsia"),
+                        "Cambria"
+                    )
 
+        # -----------------------------------------
+        # ADD TABLE ROW
+        # -----------------------------------------
         def add_table_row(
             table,
             values,
@@ -3137,24 +3192,6 @@ def quotation_docx(request, project_id):
 
             return row
 
-        def add_section_row(
-            table,
-            title,
-            fill="FFFF00"
-        ):
-            row = table.add_row()
-            merged_cell = row.cells[0].merge(row.cells[-1])
-
-            set_cell_text(
-                merged_cell,
-                title,
-                bold=True,
-                size=8.5
-            )
-            set_cell_shading(merged_cell, fill)
-
-            return row
-
         # -----------------------------------------
         # DOCUMENT SETUP
         # -----------------------------------------
@@ -3165,11 +3202,9 @@ def quotation_docx(request, project_id):
         section.bottom_margin = Inches(0.25)
         section.left_margin = Inches(0.25)
         section.right_margin = Inches(0.25)
-
         section.page_width = Inches(8.27)
         section.page_height = Inches(11.69)
 
-        # Default document font and spacing
         normal_style = doc.styles["Normal"]
         normal_style.font.name = "Cambria"
         normal_style.font.size = Pt(8.5)
@@ -3178,7 +3213,7 @@ def quotation_docx(request, project_id):
         normal_style.paragraph_format.line_spacing = 1.0
 
         # -----------------------------------------
-        # CLIENT NAME AND PROJECT LOCATION
+        # CLIENT DETAILS
         # -----------------------------------------
         client = getattr(project, "client", None)
 
@@ -3200,21 +3235,50 @@ def quotation_docx(request, project_id):
         )
 
         # -----------------------------------------
-        # LOGO / COMPANY HEADER
+        # LOGO HEADER
+        # Logo path: static/images/ibk_logo.png
         # -----------------------------------------
         header_table = doc.add_table(rows=1, cols=1)
         header_table.style = "Table Grid"
         header_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        header_table.autofit = False
+        header_table.columns[0].width = Inches(7.77)
 
         header_cell = header_table.cell(0, 0)
-
-        set_cell_text(
-            header_cell,
-            "IBK\nINTERIORS BY KUMARAN",
-            bold=True,
-            size=8.5
+        header_cell.width = Inches(7.77)
+        header_cell.vertical_alignment = (
+            WD_CELL_VERTICAL_ALIGNMENT.CENTER
         )
+
         set_cell_shading(header_cell, "D9D9D9")
+        set_cell_padding(
+            header_cell,
+            top=100,
+            bottom=100,
+            start=100,
+            end=100
+        )
+
+        logo_path = os.path.join(
+            settings.BASE_DIR,
+            "static",
+            "images",
+            "ibk_logo.png"
+        )
+
+        if os.path.exists(logo_path):
+            logo_paragraph = header_cell.paragraphs[0]
+            logo_paragraph.alignment = (
+                WD_ALIGN_PARAGRAPH.CENTER
+            )
+            logo_paragraph.paragraph_format.space_before = Pt(0)
+            logo_paragraph.paragraph_format.space_after = Pt(0)
+
+            logo_run = logo_paragraph.add_run()
+            logo_run.add_picture(
+                logo_path,
+                width=Inches(0.85)
+            )
 
         # -----------------------------------------
         # CLIENT / LOCATION / PREPARED BY HEADER
@@ -3222,6 +3286,16 @@ def quotation_docx(request, project_id):
         title_table = doc.add_table(rows=1, cols=3)
         title_table.style = "Table Grid"
         title_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        title_table.autofit = False
+
+        title_widths = [
+            Inches(2.65),
+            Inches(2.65),
+            Inches(2.47),
+        ]
+
+        for index, width in enumerate(title_widths):
+            title_table.columns[index].width = width
 
         title_values = [
             str(client_name).upper(),
@@ -3229,16 +3303,19 @@ def quotation_docx(request, project_id):
             str(prepared_by).upper(),
         ]
 
-        for cell, value in zip(
-            title_table.rows[0].cells,
-            title_values
+        for index, (cell, value) in enumerate(
+            zip(title_table.rows[0].cells, title_values)
         ):
+            cell.width = title_widths[index]
+
             set_cell_text(
                 cell,
                 value,
                 bold=True,
+                color="000000",
                 size=8.5
             )
+
             set_cell_shading(cell, "FFFF00")
 
         # -----------------------------------------
@@ -3247,33 +3324,51 @@ def quotation_docx(request, project_id):
         table = doc.add_table(rows=1, cols=8)
         table.style = "Table Grid"
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
-        table.autofit = True
+        table.autofit = False
+
+        # S.NO | MODULE | L | H | SQFT | BWR | AMOUNT | ACCESSORIES
+        column_widths = [
+            Inches(0.35),  # S.NO
+            Inches(2.00),  # MODULE
+            Inches(0.35),  # L
+            Inches(0.35),  # H
+            Inches(0.55),  # SQFT
+            Inches(0.55),  # BWR
+            Inches(0.90),  # AMOUNT
+            Inches(2.72),  # ACCESSORIES DETAILS
+        ]
+
+        for index, width in enumerate(column_widths):
+            table.columns[index].width = width
 
         headers = [
             "S.NO",
             "MODULE",
             "L",
             "H",
-            "SQ.FT",
+            "SQFT",
             "BWR",
             "AMOUNT",
             "ACCESSORIES DETAILS",
         ]
 
-        for cell, label in zip(
-            table.rows[0].cells,
-            headers
+        for index, (cell, label) in enumerate(
+            zip(table.rows[0].cells, headers)
         ):
+            cell.width = column_widths[index]
+
             set_cell_text(
                 cell,
                 label,
                 bold=True,
+                color="000000",
                 size=8.5
             )
+
             set_cell_shading(cell, "E87500")
 
         # -----------------------------------------
-        # GROUP ITEMS BY SECTION AND MODULE
+        # GROUP ITEMS BY SECTION AND ROOM
         # -----------------------------------------
         grouped = {}
 
@@ -3281,48 +3376,69 @@ def quotation_docx(request, project_id):
             if not isinstance(item, dict):
                 continue
 
-            section_name = str(
+            section_name = display_name(
                 item.get("section")
                 or item.get("category")
                 or item.get("work_category")
                 or "CARPENTRY"
-            ).strip().upper()
+            ).upper()
 
-            module_name = str(
-                item.get("module")
-                or item.get("work_name")
-                or item.get("room_name")
-                or "WORK"
-            ).strip().upper()
+            room_name = display_name(
+                item.get("room_name")
+                or item.get("room")
+                or item.get("module")
+                or "OTHER WORKS"
+            ).upper()
 
             grouped.setdefault(section_name, {})
-            grouped[section_name].setdefault(module_name, [])
-            grouped[section_name][module_name].append(item)
+            grouped[section_name].setdefault(room_name, [])
+            grouped[section_name][room_name].append(item)
 
         # -----------------------------------------
-        # ADD QUOTATION ROWS
+        # ROOM-WISE QUOTATION
         # -----------------------------------------
-        serial = 1
         subtotal = Decimal("0")
 
-        for section_name, modules in grouped.items():
-            add_section_row(
-                table,
-                section_name,
-                fill="FFFF00"
-            )
+        for section_name, rooms in grouped.items():
+            for room_name, room_items in rooms.items():
 
-            section_total = Decimal("0")
+                # Every room starts S.NO from 1
+                serial = 1
 
-            for module_name, module_items in modules.items():
-                # Module heading
-                add_section_row(
-                    table,
-                    module_name,
-                    fill="F4B183"
+                # ---------------------------------
+                # ROOM HEADING
+                # Room name in MODULE column only
+                # ---------------------------------
+                room_row = table.add_row()
+
+                for index, cell in enumerate(room_row.cells):
+                    cell.width = column_widths[index]
+
+                    set_cell_text(
+                        cell,
+                        "",
+                        bold=True,
+                        color="000000",
+                        size=8.5
+                    )
+
+                    set_cell_shading(cell, "F4B183")
+
+                set_cell_text(
+                    room_row.cells[1],
+                    room_name,
+                    bold=True,
+                    color="000000",
+                    size=8.5
                 )
 
-                for item in module_items:
+                room_total = Decimal("0")
+
+                # ---------------------------------
+                # WORK / SUBWORK ROWS
+                # ---------------------------------
+                for item in room_items:
+
                     length = to_decimal(
                         item.get("length", item.get("l", 0)),
                         "Length"
@@ -3348,78 +3464,104 @@ def quotation_docx(request, project_id):
                         "Amount"
                     )
 
-                    bwr_value = item.get("bwr", item.get("rate", 0))
-
-                    details = (
-                        item.get("details")
-                        or item.get("accessories")
-                        or item.get("accessories_details")
-                        or ""
+                    bwr_value = to_decimal(
+                        item.get("bwr", item.get("rate", 0)),
+                        "BWR"
                     )
 
-                    work_name = (
-                        item.get("module")
-                        or item.get("work_name")
-                        or module_name
-                    )
+                    # Work name with spaces instead of underscores
+                    work_name = display_name(
+                        item.get("work_name")
+                        or item.get("subwork")
+                        or item.get("item_name")
+                        or item.get("module")
+                        or "WORK"
+                    ).upper()
+
+                    # Get accessories based on work name
+                    details = get_accessories_details(
+                        work_name,
+                        item
+                    ).upper()
 
                     row_values = [
                         serial,
-                        str(work_name).upper(),
+                        work_name,
                         f"{length:g}" if length else "",
                         f"{height:g}" if height else "",
                         f"{sqft:g}" if sqft else "",
-                        f"{to_decimal(bwr_value, 'BWR'):g}",
+                        format_number(bwr_value),
                         format_number(amount),
-                        str(details).upper(),
+                        details,
                     ]
 
-                    add_table_row(
+                    work_row = add_table_row(
                         table,
                         row_values,
-                        fill="FCE4D6",
+                        fill="FFFFFF",
                         color="FF0000",
                         size=8.5
                     )
 
-                    section_total += amount
+                    # L, H, SQFT, ACCESSORIES DETAILS: Visible black text on white background
+                    dark_text_columns = [2, 3, 4, 7]
+
+                    for index, cell in enumerate(work_row.cells):
+                        cell.width = column_widths[index]
+
+                        if index in dark_text_columns:
+                            for paragraph in cell.paragraphs:
+                                for run in paragraph.runs:
+                                    run.font.color.rgb = RGBColor.from_string("000000")
+
+                    room_total += amount
                     serial += 1
 
-            # Section total row
-            total_row = table.add_row()
+                # ---------------------------------
+                # ROOM FOOTER
+                # ---------------------------------
+                room_footer = table.add_row()
 
-            merged_label = total_row.cells[0].merge(
-                total_row.cells[5]
-            )
+                for index, cell in enumerate(room_footer.cells):
+                    cell.width = column_widths[index]
 
-            set_cell_text(
-                merged_label,
-                "TOTAL",
-                bold=True,
-                size=8.5
-            )
+                footer_label = room_footer.cells[0].merge(
+                    room_footer.cells[5]
+                )
 
-            set_cell_text(
-                total_row.cells[6],
-                format_number(section_total),
-                bold=True,
-                size=8.5
-            )
+                set_cell_text(
+                    footer_label,
+                    "ELECTRICAL AND PAINTING WORK NOT ADDED",
+                    bold=True,
+                    color="000000",
+                    size=8.5
+                )
 
-            set_cell_text(
-                total_row.cells[7],
-                section_name,
-                bold=True,
-                size=8.5
-            )
+                # Room amount in AMOUNT column
+                set_cell_text(
+                    room_footer.cells[6],
+                    format_number(room_total),
+                    bold=True,
+                    color="000000",
+                    size=8.5
+                )
 
-            for cell in total_row.cells:
-                set_cell_shading(cell, "FFFF00")
+                set_cell_text(
+                    room_footer.cells[7],
+                    "CARPENTRY",
+                    bold=True,
+                    color="000000",
+                    size=8.5
+                )
 
-            subtotal += section_total
+                for cell in room_footer.cells:
+                    set_cell_shading(cell, "FFFF00")
+
+                # Add room total to overall subtotal
+                subtotal += room_total
 
         # -----------------------------------------
-        # GRAND TOTAL / TRANSPORT / GST
+        # DISCOUNT / TRANSPORT / GST
         # -----------------------------------------
         discount = to_decimal(
             quotation.get("discount", 0),
@@ -3442,21 +3584,16 @@ def quotation_docx(request, project_id):
         )
 
         gst_amount = (
-            taxable_amount * gst_percent / Decimal("100")
+            taxable_amount
+            * gst_percent
+            / Decimal("100")
         )
 
         grand_total = taxable_amount + gst_amount
 
-        # Blank paragraph before summary
-        spacer = doc.add_paragraph()
-        spacer.paragraph_format.space_before = Pt(0)
-        spacer.paragraph_format.space_after = Pt(0)
-        spacer.paragraph_format.line_spacing = 1.0
-
-        summary = doc.add_table(rows=0, cols=3)
-        summary.style = "Table Grid"
-        summary.alignment = WD_TABLE_ALIGNMENT.CENTER
-
+        # -----------------------------------------
+        # FINAL SUMMARY IN SAME TABLE
+        # -----------------------------------------
         summary_rows = [
             ("TOTAL", subtotal, ""),
             (
@@ -3465,7 +3602,7 @@ def quotation_docx(request, project_id):
                 "LOADING, UNLOADING, MIRROR TRANSPORT ETC."
             ),
             (
-                f"GST {gst_percent:g}%",
+                f"GST {gst_percent:g}% ONLY FOR 2 LAKH",
                 gst_amount,
                 ""
             ),
@@ -3477,21 +3614,36 @@ def quotation_docx(request, project_id):
         ]
 
         for label, amount, note in summary_rows:
-            row = summary.add_row()
+            summary_row = table.add_row()
 
-            merged_label = row.cells[0].merge(row.cells[1])
+            for index, cell in enumerate(summary_row.cells):
+                cell.width = column_widths[index]
+
+            summary_label = summary_row.cells[0].merge(
+                summary_row.cells[5]
+            )
 
             set_cell_text(
-                merged_label,
+                summary_label,
                 label,
                 bold=True,
+                color="000000",
                 size=8.5
             )
 
             set_cell_text(
-                row.cells[2],
+                summary_row.cells[6],
                 format_number(amount),
                 bold=True,
+                color="000000",
+                size=8.5
+            )
+
+            set_cell_text(
+                summary_row.cells[7],
+                note,
+                bold=True,
+                color="000000",
                 size=8.5
             )
 
@@ -3501,8 +3653,15 @@ def quotation_docx(request, project_id):
                 else "FFFF00"
             )
 
-            for cell in row.cells:
+            for cell in summary_row.cells:
                 set_cell_shading(cell, fill_color)
+
+        # -----------------------------------------
+        # APPLY COLUMN WIDTHS TO ALL TABLE ROWS
+        # -----------------------------------------
+        for row in table.rows:
+            for index, cell in enumerate(row.cells):
+                cell.width = column_widths[index]
 
         # -----------------------------------------
         # NOTES
@@ -3521,6 +3680,7 @@ def quotation_docx(request, project_id):
             notes_run.bold = True
             notes_run.font.name = "Cambria"
             notes_run.font.size = Pt(8.5)
+            notes_run.font.color.rgb = RGBColor.from_string("000000")
 
             notes_paragraph = doc.add_paragraph(notes)
             notes_paragraph.paragraph_format.line_spacing = 1.0
@@ -3530,6 +3690,7 @@ def quotation_docx(request, project_id):
             for run in notes_paragraph.runs:
                 run.font.name = "Cambria"
                 run.font.size = Pt(8.5)
+                run.font.color.rgb = RGBColor.from_string("000000")
 
         # -----------------------------------------
         # SAVE DOCX
@@ -3567,7 +3728,7 @@ def quotation_docx(request, project_id):
         )
 
 
-
+        
 @login_required(login_url='login')
 @never_cache
 def owner_team(request):
@@ -3724,7 +3885,6 @@ def client_booking(request):
         return redirect("client_booking")
 
     return render(request, "booking/client_booking.html")
-
 
 
 @login_required
@@ -4196,7 +4356,153 @@ def client_dashboard(request):
     execution_updates = execution_updates[:4]
 
     # =========================================
-    # 9. CLIENT DETAILS
+    # 9. CLIENT QUOTATION DATA
+    # =========================================
+    # Saved quotation-ஐ ProjectDetail table-லிருந்து
+    # read செய்கிறது. Room/work values வைத்து
+    # quotation amount-ஐ மறுபடியும் calculate செய்யாது.
+    # =========================================
+
+    quotation_obj = None
+    quotation_data = {}
+    quotation_rows = []
+
+    quotation_subtotal = Decimal("0")
+    quotation_discount = Decimal("0")
+    quotation_transport = Decimal("0")
+    quotation_gst = Decimal("0")
+    quotation_tax_amount = Decimal("0")
+    quotation_grand_total = Decimal("0")
+    quotation_taxable = Decimal("0")
+    show_quotation_discount = False
+
+    def quotation_to_decimal(value):
+        try:
+            if value in (None, ""):
+                return Decimal("0")
+            # Currency formatting இருந்தாலும் comma / ₹ remove செய்து convert செய்யும்.
+            cleaned_value = str(value).replace(",", "").replace("₹", "").strip()
+            return Decimal(cleaned_value or "0")
+        except (ValueError, TypeError, ArithmeticError):
+            return Decimal("0")
+
+    if project:
+        quotation_obj = (
+            ProjectDetail.objects
+            .filter(
+                project=project,
+                detail_type="quotation"
+            )
+            .order_by("-created_at")
+            .first()
+        )
+
+        if quotation_obj and isinstance(quotation_obj.detail_data, dict):
+            saved_data = quotation_obj.detail_data
+
+            saved_items = saved_data.get("items", [])
+
+            if isinstance(saved_items, list):
+                # RoomWork-ல் இருக்கும் H/L values-ஐ fallback ஆகப் பெறவும்.
+                room_work_map = {
+                    str(work.work_id): work
+                    for work in RoomWork.objects.filter(
+                        room__project=project
+                    ).only("work_id", "height", "width")
+                }
+
+                quotation_rows = []
+
+                for saved_item in saved_items:
+                    if not isinstance(saved_item, dict):
+                        continue
+
+                    # Saved quotation values முதலில்; பழைய records-க்கு
+                    # RoomWork database values fallback ஆகும்.
+                    row = saved_item.copy()
+
+                    linked_work = room_work_map.get(
+                        str(row.get("work_id"))
+                    ) if row.get("work_id") else None
+
+                    height_value = row.get("height")
+                    if height_value in (None, ""):
+                        height_value = (
+                            linked_work.height
+                            if linked_work and linked_work.height is not None
+                            else 0
+                        )
+
+                    length_value = row.get("length")
+                    if length_value in (None, ""):
+                        length_value = row.get("width")
+
+                    if length_value in (None, ""):
+                        length_value = (
+                            linked_work.width
+                            if linked_work and linked_work.width is not None
+                            else 0
+                        )
+
+                    # Template-ல் height/width பயன்படுத்தினாலும்,
+                    # DOCX/quotation JSON convention-ல் length பயன்படுத்தினாலும் கிடைக்கும்.
+                    row["height"] = str(height_value)
+                    row["length"] = str(length_value)
+                    row["width"] = str(length_value)
+
+                    quotation_rows.append(row)
+
+            # Values are taken directly from the saved quotation.
+            quotation_subtotal = quotation_to_decimal(
+                saved_data.get("subtotal")
+            )
+
+            quotation_discount = quotation_to_decimal(
+                saved_data.get("discount")
+            )
+
+            # Saved quotation data-ல் இருக்கும் exact keys முதலில் எடுக்கப்படும்.
+            # பழைய quotation records-ல் alternate key இருந்தாலும் fallback ஆகும்.
+            transport_value = saved_data.get("extra_transport")
+            if transport_value in (None, ""):
+                transport_value = saved_data.get("transport", "0")
+
+            gst_value = saved_data.get("gst_percentage")
+            if gst_value in (None, ""):
+                gst_value = saved_data.get("gst", "0")
+
+            gst_amount_value = saved_data.get("gst_amount")
+            if gst_amount_value in (None, ""):
+                gst_amount_value = saved_data.get("tax_amount", "0")
+
+            total_value = saved_data.get("total_quotation")
+            if total_value in (None, ""):
+                total_value = saved_data.get("grand_total", "0")
+
+            quotation_transport = quotation_to_decimal(transport_value)
+            quotation_gst = quotation_to_decimal(gst_value)
+            quotation_tax_amount = quotation_to_decimal(gst_amount_value)
+            quotation_grand_total = quotation_to_decimal(total_value)
+
+            quotation_taxable = max(
+                quotation_subtotal - quotation_discount + quotation_transport,
+                Decimal("0")
+            )
+
+            show_quotation_discount = quotation_discount > Decimal("0")
+
+            quotation_data = {
+                "subtotal": quotation_subtotal,
+                "discount": quotation_discount,
+                "extra_transport": quotation_transport,
+                "gst_percentage": quotation_gst,
+                "gst_amount": quotation_tax_amount,
+                "total_quotation": quotation_grand_total,
+                "remarks": saved_data.get("remarks", ""),
+            }
+
+    # =========================================
+    # 10. CLIENT DETAILS
     # =========================================
 
     client = getattr(
@@ -4206,7 +4512,7 @@ def client_dashboard(request):
     )
 
     # =========================================
-    # 10. TEMPLATE CONTEXT
+    # 11. TEMPLATE CONTEXT
     # =========================================
 
     context = {
@@ -4264,10 +4570,34 @@ def client_dashboard(request):
 
         "balance_amount": balance_amount,
 
+        # =====================================
+        # CLIENT QUOTATION
+        # =====================================
+
+        "quotation_obj": quotation_obj,
+
+        "quotation_data": quotation_data,
+
+        "quotation_rows": quotation_rows,
+
+        "quotation_subtotal": quotation_subtotal,
+
+        "quotation_discount": quotation_discount,
+
+        "show_quotation_discount": show_quotation_discount,
+
+        "quotation_transport": quotation_transport,
+
+        "quotation_gst": quotation_gst,
+
+        "quotation_tax_amount": quotation_tax_amount,
+
+        "quotation_grand_total": quotation_grand_total,
+
     }
 
     # =========================================
-    # 11. RENDER DASHBOARD
+    # 12. RENDER DASHBOARD
     # =========================================
 
     return render(

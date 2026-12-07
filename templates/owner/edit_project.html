@@ -1417,7 +1417,7 @@ textarea.form-control {
                                 <label class="form-label">Temporary Password</label>
                                 <input type="password" name="temporary_password" class="form-control"
                                        placeholder="Enter temporary password" autocomplete="new-password">
-                                <small class="text-muted">Leave blank to keep the current password.</small>
+                                
                             </div>
 
                         </div>
@@ -1762,7 +1762,7 @@ textarea.form-control {
     <div class="room-picker-list" id="roomPickerList"></div>
   </aside>
   <section class="room-work-panel" id="roomWorkPanel">
-    <div class="room-work-panel-head"><div><h5 id="selectedRoomName">Select a room</h5><p id="selectedRoomSub">Choose a room from the list to view its works.</p><div class="room-meta-strip" id="selectedRoomMeta"></div></div><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-primary btn-sm" id="panelAddWorkBtn"><i class="bi bi-plus-lg me-1"></i>Add Work</button></div></div>
+    <div class="room-work-panel-head"><div><h5 id="selectedRoomName">Select a room</h5><p id="selectedRoomSub">Choose a room from the list to view its works.</p><div class="room-meta-strip" id="selectedRoomMeta"></div></div><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-outline-danger btn-sm" id="panelDeleteRoomBtn"><i class="bi bi-trash3 me-1"></i>Delete Room</button><button type="button" class="btn btn-primary btn-sm" id="panelAddWorkBtn"><i class="bi bi-plus-lg me-1"></i>Add Work</button></div></div>
     <div class="room-work-panel-body"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h6 class="fw-bold mb-0">Works in this Room <span class="text-muted" id="selectedWorkCount"></span></h6></div><div id="roomWorkTableHost"></div></div>
   </section>
 </div>
@@ -1795,7 +1795,7 @@ textarea.form-control {
 
                                             <label class="form-label">Room Name <span class="required">\*</span></label>
 
-                                            <input type="text" class="form-control" data-field="room_name" value="{{ room.room_name }}" required>
+                                            <input type="text" class="form-control" data-field="room_name" value="{{ room.room_name }}">
 
                                         </div>
 
@@ -1891,7 +1891,7 @@ textarea.form-control {
 
                                                     <label class="form-label">Work Name <span class="required">\*</span></label>
 
-                                                    <select class="form-select" data-field="work_name" required>
+                                                    <select class="form-select" data-field="work_name">
 
                                                         <option value="">Select Work</option>
 
@@ -1905,7 +1905,11 @@ textarea.form-control {
 
                                                         <option value="tv_back_panel" {% if work.work_name == "tv_back_panel" or work.work_name == "TV Back Panel" %}selected{% endif %}>TV Back Panel</option>
 
-                                                        <option value="modular_kitchen" {% if work.work_name == "modular_kitchen" or work.work_name == "Modular Kitchen" %}selected{% endif %}>Modular Kitchen</option>
+                                                        <option value="base_unit" {% if work.work_name == "base_unit" or work.work_name == "Base Unit" %}selected{% endif %}>Base Unit</option>
+                                                        <option value="wall_unit" {% if work.work_name == "wall_unit" or work.work_name == "Wall Unit" %}selected{% endif %}>Wall Unit</option>
+                                                        <option value="tandom_drawer" {% if work.work_name == "tandom_drawer" or work.work_name == "tandom Drawer" %}selected{% endif %}>Tandom Drawer</option>
+                                                        <option value="kitchen_accessories" {% if work.work_name == "kitchen_accessories" or work.work_name == "Kitchen Accessories" %}selected{% endif %}>Kitchen Accessories</option>
+                                                        <option value="tall_unit" {% if work.work_name == "tall_unit" or work.work_name == "Tall Unit" %}selected{% endif %}>Tall Unit</option>
 
                                                         <option value="crockery_unit" {% if work.work_name == "crockery_unit" or work.work_name == "Crockery Unit" %}selected{% endif %}>Crockery Unit</option>
 
@@ -2168,7 +2172,7 @@ textarea.form-control {
 
                     <label class="form-label">Room Name <span class="required">\*</span></label>
 
-                    <input type="text" class="form-control" data-field="room_name" required>
+                    <input type="text" class="form-control" data-field="room_name">
 
                 </div>
 
@@ -2267,7 +2271,7 @@ textarea.form-control {
 
                 <label class="form-label">Work Name <span class="required">\*</span></label>
 
-                <select class="form-select" data-field="work_name" required>
+                <select class="form-select" data-field="work_name">
 
                     <option value="" selected>Select Work</option>
 
@@ -2281,7 +2285,12 @@ textarea.form-control {
 
                     <option value="tv_back_panel">TV Back Panel</option>
 
-                    <option value="modular_kitchen">Modular Kitchen</option>
+                    
+                    <option value="base_unit">Base Unit</option>
+                    <option value="wall_unit">Wall Unit</option>
+                    <option value="tandom_drawer">Tandom Drawer</option>
+                    <option value="kitchen_accessories">Kitchen Accessories</option>
+                    <option value="tall_unit">Tall Unit</option>
 
                     <option value="crockery_unit">Crockery Unit</option>
 
@@ -2400,6 +2409,65 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const workTemplate = document.getElementById("workTemplate");
 
+
+    // Room type -> permitted work names. Work dropdowns are filtered per room.
+    const ROOM_WORK_OPTIONS = {
+        "kitchen": [ "base_unit", "wall_unit", "tandom_drawer", "loft", "kitchen_accessories", "tall_unit", "false_ceiling", "painting", "electrical_work", "flooring", "other"],
+        "living room": ["tv_unit", "tv_back_panel", "crockery_unit", "partition", "wall_panelling", "shoe_rack", "false_ceiling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "glass_work", "other"],
+        "master bedroom": ["wardrobe", "loft", "wardrobe_with_loft", "bed_unit", "dressing_unit", "study_table", "false_ceiling", "wall_panelling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "other"],
+        "bedroom": ["wardrobe", "loft", "wardrobe_with_loft", "bed_unit", "dressing_unit", "study_table", "false_ceiling", "wall_panelling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "other"],
+        "guest bedroom": ["wardrobe", "loft", "wardrobe_with_loft", "bed_unit", "dressing_unit", "false_ceiling", "wall_panelling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "other"],
+        "kids bedroom": ["wardrobe", "loft", "wardrobe_with_loft", "bed_unit", "study_table", "false_ceiling", "wall_panelling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "other"],
+        "dining room": ["crockery_unit", "partition", "wall_panelling", "false_ceiling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "other"],
+        "pooja room": ["pooja_unit", "loft", "wall_panelling", "false_ceiling", "painting", "electrical_work", "flooring", "other"],
+        "bathroom": ["false_ceiling", "painting", "electrical_work", "plumbing_work", "flooring", "wallpaper", "glass_work", "other"],
+        "balcony": ["false_ceiling", "painting", "electrical_work", "flooring", "glass_work", "other"],
+        "utility room": ["loft", "wall_panelling", "painting", "electrical_work", "plumbing_work", "flooring", "other"],
+        "study room": ["study_table", "wardrobe", "loft", "wall_panelling", "false_ceiling", "painting", "electrical_work", "flooring", "wallpaper", "other"],
+        "office": ["wardrobe", "loft", "partition", "wall_panelling", "false_ceiling", "painting", "electrical_work", "flooring", "wallpaper", "curtains_blinds", "glass_work", "other"],
+        "other": null
+    };
+
+    function normalizeRoomType(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function filterWorkSelectForRoom(roomCard, workSelect) {
+        if (!roomCard || !workSelect || !workTemplate) return;
+
+        const roomTypeSelect = roomCard.querySelector('[data-field="room_type"]');
+        const roomType = normalizeRoomType(roomTypeSelect?.value);
+        const allowedValues = ROOM_WORK_OPTIONS[roomType];
+        const sourceSelect = workTemplate.content.querySelector('[data-field="work_name"]');
+        if (!sourceSelect) return;
+
+        const currentValue = workSelect.value;
+        const selectedByOtherRows = new Set(
+            [...roomCard.querySelectorAll('.work-row [data-field="work_name"]')]
+                .filter(select => select !== workSelect && select.value)
+                .map(select => select.value)
+        );
+
+        const options = Array.from(sourceSelect.options).filter(option => {
+            if (!option.value) return true;
+            const allowedForRoom = !Array.isArray(allowedValues) || allowedValues.includes(option.value);
+            const notAlreadyUsed = !selectedByOtherRows.has(option.value);
+            // Keep this dropdown's own current choice visible while hiding choices
+            // already selected in another work row of the same room.
+            return allowedForRoom && (notAlreadyUsed || option.value === currentValue);
+        });
+
+        workSelect.replaceChildren(...options.map(option => option.cloneNode(true)));
+        workSelect.value = options.some(option => option.value === currentValue) ? currentValue : "";
+    }
+
+    function filterRoomWorkDropdowns(roomCard) {
+        if (!roomCard) return;
+        roomCard.querySelectorAll('.work-row [data-field="work_name"]').forEach(select => {
+            filterWorkSelectForRoom(roomCard, select);
+        });
+    }
+
     const form = document.querySelector(".edit-form-container");
 
     const roomsJson = document.getElementById("roomsJson");
@@ -2459,35 +2527,27 @@ document.addEventListener("DOMContentLoaded", function () {
     if (projectValueInput) projectValueInput.addEventListener("input", updatePaymentTotals);
     updatePaymentTotals();
 
-    // Always serialize payment data before the form is submitted.
-    // Keep this listener BEFORE the room-script guard below.
-    if (form && paymentsJson) {
-        form.addEventListener("submit", function (event) {
-            const rows = paymentTable
-                ? [...paymentTable.querySelectorAll(".payment-row")]
-                : [];
-
-            if (!rows.length) {
-                event.preventDefault();
-                alert("Payment schedule rows are not loaded. Please refresh the page.");
-                return;
-            }
-
-            const totalPercent = rows.reduce((sum, row) => {
-                return sum + (parseFloat(row.querySelector('[data-pay=\"percentage\"]')?.value || "0") || 0);
-            }, 0);
-
-            if (Math.abs(totalPercent - 100) > 0.001) {
-                event.preventDefault();
-                alert("Payment schedule percentages must total exactly 100%.");
-                return;
-            }
-
-            paymentsJson.value = JSON.stringify(collectPayments());
-        });
-    }
+    // Payment data will be validated and serialized in the single form submit handler below.
 
     if (!roomsContainer || !addRoomBtn || !form || !roomsJson) return;
+
+
+    // Re-filter when room type changes; invalid work selections are cleared.
+    roomsContainer.addEventListener("change", function (event) {
+        const roomCard = event.target.closest(".room-card");
+        if (!roomCard) return;
+
+        if (event.target.matches('[data-field="room_type"]')) {
+            filterRoomWorkDropdowns(roomCard);
+            renderAll();
+            return;
+        }
+
+        if (event.target.matches('.work-row [data-field="work_name"]')) {
+            filterRoomWorkDropdowns(roomCard);
+            renderAll();
+        }
+    });
 
     function updateRoomNumbers() {
 
@@ -2569,6 +2629,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const emptyMessage = worksContainer.querySelector(".no-works-message");
         if (emptyMessage) emptyMessage.remove();
         worksContainer.appendChild(workTemplate.content.cloneNode(true));
+        filterRoomWorkDropdowns(roomCard);
         updateRoomTotal(roomCard);
     });
 
@@ -2598,8 +2659,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    // Set totals on initial page load from the saved work sqft values.
-    roomsContainer.querySelectorAll(".room-card").forEach(updateRoomTotal);
+    // Filter saved work dropdowns and set totals on initial page load.
+    roomsContainer.querySelectorAll(".room-card").forEach(function (roomCard) {
+        filterRoomWorkDropdowns(roomCard);
+        updateRoomTotal(roomCard);
+    });
 
     function fieldValue(parent, field) {
 
@@ -2711,17 +2775,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        const paymentRows = paymentTable ? paymentTable.querySelectorAll(".payment-row") : [];
-        const totalPercent = [...paymentRows].reduce((sum, row) => {
-            return sum + (parseFloat(row.querySelector('[data-pay="percentage"]')?.value || "0") || 0);
-        }, 0);
-        if (Math.abs(totalPercent - 100) > 0.001) {
-            event.preventDefault();
-            alert("Payment schedule percentages must total exactly 100%.");
-            return;
+        // Validate payment percentages only when payment rows are present.
+        // An empty payment schedule should not block saving project changes.
+        const paymentRows = paymentTable
+            ? [...paymentTable.querySelectorAll(".payment-row")]
+            : [];
+
+        if (paymentRows.length > 0) {
+            const totalPercent = paymentRows.reduce((sum, row) => {
+                return sum + (
+                    parseFloat(row.querySelector('[data-pay="percentage"]')?.value || "0") || 0
+                );
+            }, 0);
+
+            if (Math.abs(totalPercent - 100) > 0.001) {
+                event.preventDefault();
+                alert("Payment schedule percentages must total exactly 100%.");
+                return;
+            }
         }
-        paymentsJson.value = JSON.stringify(collectPayments());
-        roomsJson.value = JSON.stringify(collectRooms());
+
+        if (paymentsJson) {
+            paymentsJson.value = JSON.stringify(collectPayments());
+        }
+
+        if (roomsJson) {
+            roomsJson.value = JSON.stringify(collectRooms());
+        }
 
     });
 
@@ -2762,6 +2842,7 @@ window.addEventListener('load', function(){
  function openWorkEditor(row){activeWork=row;const name=displayName(val(row,'work_name'));document.getElementById('workEditTitle').textContent='Edit Work – '+name;const fields=document.getElementById('workEditFields');fields.innerHTML='';const statusSource=row.querySelector('[data-field="status"]'),statusSelect=document.getElementById('workEditStatus');statusSelect.innerHTML='';if(statusSource){[...statusSource.options].forEach(o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=statusDot(o.value)+o.textContent;statusSelect.appendChild(opt)});statusSelect.value=statusSource.value;}statusSelect.dataset.editField='status';colorStatusSelect(statusSelect);statusSelect.onchange=()=>colorStatusSelect(statusSelect);['work_name','area_sqft','height','width','start_date','completed_date','work_description','remarks'].forEach(f=>makeField(fields,row,f));const height=fields.querySelector('[data-edit-field="height"]'),width=fields.querySelector('[data-edit-field="width"]'),area=fields.querySelector('[data-edit-field="area_sqft"]');const calc=()=>{if(height&&width&&area){const h=parseFloat(height.value)||0,w=parseFloat(width.value)||0;area.value=(h*w).toFixed(2).replace(/\.00$/,'');}};height?.addEventListener('input',calc);width?.addEventListener('input',calc);workModal.show();}
  document.getElementById('saveWorkEditBtn').addEventListener('click',()=>{if(!activeWork)return;document.querySelectorAll('#workEditFields [data-edit-field], #workEditStatus[data-edit-field]').forEach(input=>{const target=activeWork.querySelector('[data-field="'+input.dataset.editField+'"]');if(target){target.value=input.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))}});workModal.hide();renderAll()});
  document.getElementById('panelAddWorkBtn').addEventListener('click',()=>{if(!activeRoom)return;activeRoom.querySelector('.add-work-btn')?.click();const row=workRows(activeRoom).at(-1);if(row)openWorkEditor(row);renderAll()});
+ document.getElementById('panelDeleteRoomBtn').addEventListener('click',()=>{if(!activeRoom)return;const roomName=val(activeRoom,'room_name')||'this room';if(!confirm('Delete '+roomName+' and all its works?'))return;activeRoom.remove();activeRoom=roomCards()[0]||null;renderAll();});
  const addRoom=document.getElementById('addRoomBtn');if(addRoom)addRoom.addEventListener('click',()=>setTimeout(()=>{activeRoom=roomCards().at(-1)||null;if(activeRoom)activeRoom.classList.add('room-hidden-source');renderAll()},0));
  source.addEventListener('click',e=>{if(e.target.closest('.delete-room-btn'))setTimeout(()=>{if(!source.contains(activeRoom))activeRoom=roomCards()[0]||null;renderAll()},0);if(e.target.closest('.add-work-btn'))setTimeout(renderAll,0);if(e.target.closest('.delete-work-btn'))setTimeout(renderAll,0)});
  source.addEventListener('input',e=>{if(e.target.matches('[data-field="room_name"],[data-field="room_type"],[data-field="floor"],[data-field="description"]'))renderAll()});
